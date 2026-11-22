@@ -33,6 +33,6 @@ void menuOncePerLoop();
 void menuOncePerSecond();
 
 // Status screen
-void renderRadioStatus(Adafruit_SH1106G* display, uint8_t width, uint8_t height);
+void renderRadioStatus(MenuDisplay* display, uint8_t width, uint8_t height);
 bool handleStatusInput(ButtonEvent event);
 void handleStatusEncoder(int delta);

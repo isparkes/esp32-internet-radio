@@ -365,19 +365,19 @@ void buildRadioMenus() {
 // ************************************************************
 // Status icon drawing helpers (w x h scalable)
 // ************************************************************
-static void drawPlayIcon(Adafruit_SH1106G* display, uint8_t x, uint8_t y, uint8_t w, uint8_t h) {
-  display->fillTriangle(x, y, x, y + h - 1, x + w - 1, y + h / 2, SH110X_WHITE);
+static void drawPlayIcon(MenuDisplay* display, uint8_t x, uint8_t y, uint8_t w, uint8_t h) {
+  display->fillTriangle(x, y, x, y + h - 1, x + w - 1, y + h / 2, MENU_COLOR_WHITE);
 }
 
-static void drawStopIcon(Adafruit_SH1106G* display, uint8_t x, uint8_t y, uint8_t w, uint8_t h) {
-  display->fillRect(x + 2, y + 2, w - 4, h - 4, SH110X_WHITE);
+static void drawStopIcon(MenuDisplay* display, uint8_t x, uint8_t y, uint8_t w, uint8_t h) {
+  display->fillRect(x + 2, y + 2, w - 4, h - 4, MENU_COLOR_WHITE);
 }
 
-static void drawResyncIcon(Adafruit_SH1106G* display, uint8_t x, uint8_t y, uint8_t w, uint8_t h) {
+static void drawResyncIcon(MenuDisplay* display, uint8_t x, uint8_t y, uint8_t w, uint8_t h) {
   uint8_t cx = x + w / 2, cy = y + h / 2;
   uint8_t r  = (w < h ? w : h) / 2 - 2;
-  display->drawCircle(cx, cy, r, SH110X_WHITE);
-  display->fillTriangle(cx + r - 2, cy - r, cx + r + 3, cy - r, cx + r, cy - r + 4, SH110X_WHITE);
+  display->drawCircle(cx, cy, r, MENU_COLOR_WHITE);
+  display->fillTriangle(cx + r - 2, cy - r, cx + r + 3, cy - r, cx + r, cy - r + 4, MENU_COLOR_WHITE);
 }
 
 // ************************************************************
@@ -404,7 +404,7 @@ static const uint8_t GEEK_LINE_CHARS = SCREEN_WIDTH / 6;
 
 // Print at most GEEK_LINE_CHARS characters of s, so a long value cannot wrap
 // onto the line below it.
-static void printClipped(Adafruit_SH1106G* display, const char* s) {
+static void printClipped(MenuDisplay* display, const char* s) {
   char buf[GEEK_LINE_CHARS + 1];
   strncpy(buf, s, GEEK_LINE_CHARS);
   buf[GEEK_LINE_CHARS] = '\0';
@@ -412,18 +412,18 @@ static void printClipped(Adafruit_SH1106G* display, const char* s) {
 }
 
 // Common page header: centred title with a rule under it
-static void drawGeekHeader(Adafruit_SH1106G* display, uint8_t width, const char* title) {
+static void drawGeekHeader(MenuDisplay* display, uint8_t width, const char* title) {
   display->setTextSize(1);
-  display->setTextColor(SH110X_WHITE);
+  display->setTextColor(MENU_COLOR_WHITE);
   display->setCursor((width - strlen(title) * 6) / 2, 2);
   display->print(title);
-  display->drawLine(0, 12, width, 12, SH110X_WHITE);
+  display->drawLine(0, 12, width, 12, MENU_COLOR_WHITE);
 }
 
 // ------------------------------------------------------------
 // Page 1 — System Info
 // ------------------------------------------------------------
-static void renderSystemInfoPage(Adafruit_SH1106G* display, uint8_t width) {
+static void renderSystemInfoPage(MenuDisplay* display, uint8_t width) {
   drawGeekHeader(display, width, "-- System Info --");
 
   char buf[24];
@@ -457,7 +457,7 @@ static void renderSystemInfoPage(Adafruit_SH1106G* display, uint8_t width) {
 // ------------------------------------------------------------
 // Page 2 — WiFi Info
 // ------------------------------------------------------------
-static void renderWifiInfoPage(Adafruit_SH1106G* display, uint8_t width) {
+static void renderWifiInfoPage(MenuDisplay* display, uint8_t width) {
   drawGeekHeader(display, width, "--- WiFi Info ---");
 
   char buf[32];
@@ -516,7 +516,7 @@ static void renderWifiInfoPage(Adafruit_SH1106G* display, uint8_t width) {
 // ------------------------------------------------------------
 // Page 3 — Station Info
 // ------------------------------------------------------------
-static void renderStationInfoPage(Adafruit_SH1106G* display, uint8_t width) {
+static void renderStationInfoPage(MenuDisplay* display, uint8_t width) {
   drawGeekHeader(display, width, "-- Station Info --");
 
   char buf[32];
@@ -556,7 +556,7 @@ static void renderStationInfoPage(Adafruit_SH1106G* display, uint8_t width) {
 // ------------------------------------------------------------
 // Page 4 - Build Info
 // ------------------------------------------------------------
-static void renderBuildInfoPage(Adafruit_SH1106G* display, uint8_t width) {
+static void renderBuildInfoPage(MenuDisplay* display, uint8_t width) {
   drawGeekHeader(display, width, "--- Build Info ---");
 
   char buf[32];
@@ -592,7 +592,7 @@ static void renderBuildInfoPage(Adafruit_SH1106G* display, uint8_t width) {
 // ************************************************************
 // Status screen renderer
 // ************************************************************
-void renderRadioStatus(Adafruit_SH1106G* display, uint8_t width, uint8_t height) {
+void renderRadioStatus(MenuDisplay* display, uint8_t width, uint8_t height) {
 
   // Geek-info overlay - shown for a short while after the back button is pressed
   if (millis() < geekInfoUntil) {
@@ -612,7 +612,7 @@ void renderRadioStatus(Adafruit_SH1106G* display, uint8_t width, uint8_t height)
     return;
   }
   display->setTextSize(1);
-  display->setTextColor(SH110X_WHITE);
+  display->setTextColor(MENU_COLOR_WHITE);
 
   uint8_t yPos = 2;
 
@@ -623,7 +623,7 @@ void renderRadioStatus(Adafruit_SH1106G* display, uint8_t width, uint8_t height)
   yPos += 20;
 
   display->setTextSize(1);
-  display->drawLine(0, yPos, width, yPos, SH110X_WHITE);
+  display->drawLine(0, yPos, width, yPos, MENU_COLOR_WHITE);
   yPos += 4;
 
   // Layout: 16x16 icon centred vertically across all 3 rows; text/bars indented past it
@@ -661,26 +661,26 @@ void renderRadioStatus(Adafruit_SH1106G* display, uint8_t width, uint8_t height)
   const uint8_t row2Y = contentY + rowH;
   display->setCursor(indent, row2Y);
   display->print("Volume");
-  display->drawRect(barX, row2Y, barW, barH, SH110X_WHITE);
+  display->drawRect(barX, row2Y, barW, barH, MENU_COLOR_WHITE);
   if (volume > 0) {
-    display->fillRect(barX + 1, row2Y + 1, (barW - 2) * volume / 100, barH - 2, SH110X_WHITE);
+    display->fillRect(barX + 1, row2Y + 1, (barW - 2) * volume / 100, barH - 2, MENU_COLOR_WHITE);
   }
 
   // Row 3: Buffer label + bar
   const uint8_t row3Y = contentY + rowH * 2;
   display->setCursor(indent, row3Y);
   display->print("Buffer");
-  display->drawRect(barX, row3Y, barW, barH, SH110X_WHITE);
+  display->drawRect(barX, row3Y, barW, barH, MENU_COLOR_WHITE);
   if (radioOutputManager.isPlaying()) {
     int fillPct = radioOutputManager.getBufferFillPercent();
     if (fillPct > 0) {
-      display->fillRect(barX + 1, row3Y + 1, (barW - 2) * fillPct / 100, barH - 2, SH110X_WHITE);
+      display->fillRect(barX + 1, row3Y + 1, (barW - 2) * fillPct / 100, barH - 2, MENU_COLOR_WHITE);
     }
   }
 
   // Song title scroll (or fallback hint) at bottom
   const uint8_t scrollY = height - 8;
-  display->fillRect(0, scrollY, width, height - scrollY, SH110X_BLACK);
+  display->fillRect(0, scrollY, width, height - scrollY, MENU_COLOR_BLACK);
   const char* songTitle = radioOutputManager.getSongTitle();
   if (songTitle[0] != '\0' && radioOutputManager.isPlaying()) {
     static char lastTitle[64] = "";

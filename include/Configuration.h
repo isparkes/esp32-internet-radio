@@ -15,8 +15,13 @@
 
 // -------------------------------------------------------------------------------
 
-// Define the type of OLED
-#define OLED_SH1106                 // OLED_SH1106 (1.3") |  OLED_SSD1306 (0.96" and 2.4")
+// The OLED type is NOT set here. It selects the driver class the menu system
+// is built against, so it has to be a compiler flag rather than a #define in
+// a header - see the note at the top of include/MenuDisplay.h. Set it in
+// platformio.ini:
+//
+//   -DMENU_DISPLAY_SH1106     1.3" panels
+//   -DMENU_DISPLAY_SSD1306    0.96" and 2.42" panels
 
 // -------------------------------------------------------------------------------
 

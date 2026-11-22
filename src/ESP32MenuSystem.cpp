@@ -22,7 +22,7 @@ MenuSystem::MenuSystem(uint8_t width, uint8_t height, int8_t resetPin)
       lastFrame(NULL), lastFrameSize(0)
 {
 
-  display = new Adafruit_SH1106G(width, height, &Wire, resetPin);
+  display = menuDisplayCreate(width, height, resetPin);
   instance = this;
 }
 
@@ -111,23 +111,23 @@ void IRAM_ATTR MenuSystem::encoderSwISR()
 // no artificial delay needed.
 void MenuSystem::showSplash(uint8_t sdaPin, uint8_t sclPin) {
   Wire.begin(sdaPin, sclPin);
-  display->begin(0x3C, true);
+  menuDisplayBegin(display);
   display->clearDisplay();
-  display->setTextColor(SH110X_WHITE);
+  display->setTextColor(MENU_COLOR_WHITE);
 
   // Title centred — "INet Radio" at textSize 2 is 120px wide → x=4
   display->setTextSize(2);
   display->setCursor(4, 6);
   display->print("INet Radio");
 
-  display->drawLine(0, 26, 127, 26, SH110X_WHITE);
+  display->drawLine(0, 26, 127, 26, MENU_COLOR_WHITE);
 
   // Three concentric top-half arcs as radio waves, source dot at bottom-centre
   const uint8_t cx = 64, cy = 63;
-  display->drawCircleHelper(cx, cy, 10, 0x03, SH110X_WHITE);
-  display->drawCircleHelper(cx, cy, 20, 0x03, SH110X_WHITE);
-  display->drawCircleHelper(cx, cy, 30, 0x03, SH110X_WHITE);
-  display->fillCircle(cx, cy, 2, SH110X_WHITE);
+  display->drawCircleHelper(cx, cy, 10, 0x03, MENU_COLOR_WHITE);
+  display->drawCircleHelper(cx, cy, 20, 0x03, MENU_COLOR_WHITE);
+  display->drawCircleHelper(cx, cy, 30, 0x03, MENU_COLOR_WHITE);
+  display->fillCircle(cx, cy, 2, MENU_COLOR_WHITE);
 
   display->display();
   splashShown = true;
@@ -153,10 +153,10 @@ bool MenuSystem::begin(uint8_t sdaPin, uint8_t sclPin,
   // Initialize display — skip if showSplash() already did it so the splash
   // stays visible until the first update() render overwrites it naturally.
   if (!splashShown) {
-    display->begin(0x3C, true);
+    menuDisplayBegin(display);
     display->clearDisplay();
     display->setTextSize(1);
-    display->setTextColor(SH110X_WHITE);
+    display->setTextColor(MENU_COLOR_WHITE);
     display->display();
   }
 
@@ -518,7 +518,7 @@ void MenuSystem::renderStatusScreen()
   }
 
   // Separator
-  display->drawLine(0, yPos + 2, screenWidth, yPos + 2, SH110X_WHITE);
+  display->drawLine(0, yPos + 2, screenWidth, yPos + 2, MENU_COLOR_WHITE);
   yPos += 6;
 
   // Show hint at bottom
@@ -1030,7 +1030,7 @@ void MenuSystem::renderMenuNavigation()
   display->setTextSize(1);
   display->setCursor(0, 0);
   display->print(currentMenu->label);
-  display->drawLine(0, 10, screenWidth, 10, SH110X_WHITE);
+  display->drawLine(0, 10, screenWidth, 10, MENU_COLOR_WHITE);
 
   // Calculate available space for menu items
   uint8_t availableHeight = screenHeight - startY - 2;
@@ -1054,12 +1054,12 @@ void MenuSystem::renderMenuNavigation()
   {
     if (index == selectedIndex)
     {
-      display->fillRect(0, yPos, screenWidth, lineHeight, SH110X_WHITE);
-      display->setTextColor(SH110X_BLACK);
+      display->fillRect(0, yPos, screenWidth, lineHeight, MENU_COLOR_WHITE);
+      display->setTextColor(MENU_COLOR_BLACK);
     }
     else
     {
-      display->setTextColor(SH110X_WHITE);
+      display->setTextColor(MENU_COLOR_WHITE);
     }
 
     display->setCursor(4, yPos + 2);
@@ -1072,7 +1072,7 @@ void MenuSystem::renderMenuNavigation()
       display->print(">");
     }
 
-    display->setTextColor(SH110X_WHITE); // Reset color
+    display->setTextColor(MENU_COLOR_WHITE); // Reset color
     yPos += lineHeight;
     item = item->next;
     index++;
@@ -1086,7 +1086,7 @@ void MenuSystem::renderNumericValue()
   display->setTextSize(1);
   display->setCursor(0, 0);
   display->print(selectedItem->label);
-  display->drawLine(0, 10, screenWidth, 10, SH110X_WHITE);
+  display->drawLine(0, 10, screenWidth, 10, MENU_COLOR_WHITE);
 
   // Draw large value
   display->setTextSize(3);
@@ -1123,7 +1123,7 @@ void MenuSystem::renderStringComposition()
   display->setTextSize(1);
   display->setCursor(0, 0);
   display->print(selectedItem->label);
-  display->drawLine(0, 10, screenWidth, 10, SH110X_WHITE);
+  display->drawLine(0, 10, screenWidth, 10, MENU_COLOR_WHITE);
 
   // Draw current string
   display->setCursor(2, 16);
@@ -1164,10 +1164,10 @@ void MenuSystem::renderStringComposition()
 void MenuSystem::renderEitherOr()
 {
   display->setTextSize(1);
-  display->setTextColor(SH110X_WHITE);
+  display->setTextColor(MENU_COLOR_WHITE);
   display->setCursor(0, 0);
   display->print(selectedItem->label);
-  display->drawLine(0, 10, screenWidth, 10, SH110X_WHITE);
+  display->drawLine(0, 10, screenWidth, 10, MENU_COLOR_WHITE);
 
   const char *opt1 = selectedItem->data.eitherOrData.option1;
   const char *opt2 = selectedItem->data.eitherOrData.option2;
@@ -1178,13 +1178,13 @@ void MenuSystem::renderEitherOr()
   // Option 1
   if (editingEitherOr)
   {
-    display->fillRect(0, 20, midX - 2, 30, SH110X_WHITE);
-    display->setTextColor(SH110X_BLACK);
+    display->fillRect(0, 20, midX - 2, 30, MENU_COLOR_WHITE);
+    display->setTextColor(MENU_COLOR_BLACK);
   }
   else
   {
-    display->drawRect(0, 20, midX - 2, 30, SH110X_WHITE);
-    display->setTextColor(SH110X_WHITE);
+    display->drawRect(0, 20, midX - 2, 30, MENU_COLOR_WHITE);
+    display->setTextColor(MENU_COLOR_WHITE);
   }
 
   int16_t x1, y1;
@@ -1195,18 +1195,18 @@ void MenuSystem::renderEitherOr()
   display->print(opt1);
 
   // Reset text color after Option 1
-  display->setTextColor(SH110X_WHITE);
+  display->setTextColor(MENU_COLOR_WHITE);
 
   // Option 2
   if (!editingEitherOr)
   {
-    display->fillRect(midX + 2, 20, midX - 2, 30, SH110X_WHITE);
-    display->setTextColor(SH110X_BLACK);
+    display->fillRect(midX + 2, 20, midX - 2, 30, MENU_COLOR_WHITE);
+    display->setTextColor(MENU_COLOR_BLACK);
   }
   else
   {
-    display->drawRect(midX + 2, 20, midX - 2, 30, SH110X_WHITE);
-    display->setTextColor(SH110X_WHITE);
+    display->drawRect(midX + 2, 20, midX - 2, 30, MENU_COLOR_WHITE);
+    display->setTextColor(MENU_COLOR_WHITE);
   }
 
   display->getTextBounds(opt2, 0, 0, &x1, &y1, &w, &h);
@@ -1214,14 +1214,14 @@ void MenuSystem::renderEitherOr()
   display->print(opt2);
 
   // Reset text color at end
-  display->setTextColor(SH110X_WHITE);
+  display->setTextColor(MENU_COLOR_WHITE);
 }
 
 // Render flash message - centered text with border
 void MenuSystem::renderFlashMessage()
 {
   display->setTextSize(1);
-  display->setTextColor(SH110X_WHITE);
+  display->setTextColor(MENU_COLOR_WHITE);
 
   // Split message into lines and measure each independently
   const uint8_t lineH = 10;  // height per line at textSize 1
@@ -1233,11 +1233,19 @@ void MenuSystem::renderFlashMessage()
     if (*p == '\n') lineCount++;
   }
 
-  // Find the widest line to size the box
+  // The buffer bounds how many CHARACTERS a message holds, not how many lines:
+  // a buffer full of newlines is still far more lines than the panel can show.
+  // Clip to what fits, so the box cannot grow taller than the screen and the
+  // centring below cannot underflow. Surplus lines are simply not drawn.
+  if (lineCount > MENU_FLASH_MAX_LINES) {
+    lineCount = MENU_FLASH_MAX_LINES;
+  }
+
+  // Find the widest line to size the box, looking only at the lines that will
+  // actually be drawn
   uint16_t maxW = 0;
   char* line = buf;
-  char lineCopy[sizeof(flashMessage)];
-  for (uint8_t i = 0; i <= lineCount; i++) {
+  for (uint8_t i = 0; i < lineCount; i++) {
     char* nl = strchr(line, '\n');
     if (nl) *nl = '\0';
     int16_t x1, y1; uint16_t lw, lh;
@@ -1254,9 +1262,9 @@ void MenuSystem::renderFlashMessage()
   uint8_t boxX = (screenWidth - boxW) / 2;
   uint8_t boxY = (screenHeight - boxH) / 2;
 
-  display->fillRect(boxX, boxY, boxW, boxH, SH110X_BLACK);
-  display->drawRect(boxX, boxY, boxW, boxH, SH110X_WHITE);
-  display->drawRect(boxX + 1, boxY + 1, boxW - 2, boxH - 2, SH110X_WHITE);
+  display->fillRect(boxX, boxY, boxW, boxH, MENU_COLOR_BLACK);
+  display->drawRect(boxX, boxY, boxW, boxH, MENU_COLOR_WHITE);
+  display->drawRect(boxX + 1, boxY + 1, boxW - 2, boxH - 2, MENU_COLOR_WHITE);
 
   // Print each line centered individually
   uint8_t curY = (screenHeight - totalH) / 2;
@@ -1267,7 +1275,10 @@ void MenuSystem::renderFlashMessage()
     if (nl) *nl = '\0';
     int16_t x1, y1; uint16_t lw, lh;
     display->getTextBounds(line, 0, 0, &x1, &y1, &lw, &lh);
-    uint8_t textX = (screenWidth - lw) / 2;
+    // A line wider than the panel would make this centring underflow and throw
+    // the text off screen; flush left is the honest fallback, and the GFX text
+    // wrap handles the overspill.
+    uint8_t textX = (lw < screenWidth) ? (screenWidth - lw) / 2 : 0;
     display->setCursor(textX, curY);
     display->print(line);
     curY += lineH;
@@ -1294,7 +1305,7 @@ void MenuSystem::showFlashMessage(const char *message, unsigned long durationMs)
 // Set display contrast
 void MenuSystem::setContrast(uint8_t contrast)
 {
-  display->setContrast(contrast);
+  menuDisplaySetContrast(display, contrast);
 }
 
 // Enable screen saver with timeout in milliseconds

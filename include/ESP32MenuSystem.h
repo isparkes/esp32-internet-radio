@@ -5,7 +5,7 @@
  * Supports hierarchical menus, multiple display modes, and interrupt-driven input
  * 
  * Author: Ian
- * Display: SH1106 OLED 128x64 I2C
+ * Display: SH1106 or SSD1306 OLED 128x64 I2C - see MenuDisplay.h
  * Input: Rotary Encoder + 2 Buttons (Confirm, Back)
  */
 
@@ -15,9 +15,61 @@
  #include <Arduino.h>
  #include <Wire.h>
  #include <Adafruit_GFX.h>
- #include <Adafruit_SH110X.h>
+ #include "MenuDisplay.h"
  #include "DebugManager.h"
  
+ // ---------------------------------------------------------------------------
+ // Flash message bounds
+ //
+ // renderFlashMessage() sizes its box from the text it is given, so the text is
+ // what has to be bounded. Too many lines and the box is taller than the panel,
+ // at which point (screenHeight - boxH) / 2 underflows its unsigned type and
+ // the message is drawn off screen entirely.
+ //
+ // These derive the most text that can actually be shown on the panel, and the
+ // message buffer is sized to match. The asserts below then fail the build if
+ // that relationship is ever broken - most likely by someone enlarging the
+ // buffer, which is exactly the change that would silently start producing
+ // messages too long to draw.
+ //
+ // The renderers throughout this file are laid out for a 128x64 panel. Override
+ // these from the build flags if that ever changes.
+ // ---------------------------------------------------------------------------
+ #ifndef MENU_PANEL_WIDTH
+ #define MENU_PANEL_WIDTH 128
+ #endif
+ #ifndef MENU_PANEL_HEIGHT
+ #define MENU_PANEL_HEIGHT 64
+ #endif
+
+ #define MENU_FLASH_CHAR_WIDTH   6   // glyph cell width at text size 1
+ #define MENU_FLASH_LINE_HEIGHT 10   // line pitch used by renderFlashMessage()
+ #define MENU_FLASH_BOX_CHROME  16   // box border and padding, both edges together
+
+ // The most characters that fit across the panel, and the most lines that fit
+ // down it once the box border is allowed for.
+ #define MENU_FLASH_MAX_COLS  (MENU_PANEL_WIDTH / MENU_FLASH_CHAR_WIDTH)
+ #define MENU_FLASH_MAX_LINES ((MENU_PANEL_HEIGHT - MENU_FLASH_BOX_CHROME) / MENU_FLASH_LINE_HEIGHT)
+
+ // Full lines, the newline separating each, and the terminator
+ #define MENU_FLASH_MESSAGE_LEN \
+   ((MENU_FLASH_MAX_LINES * MENU_FLASH_MAX_COLS) + (MENU_FLASH_MAX_LINES - 1) + 1)
+
+ static_assert(MENU_FLASH_MAX_LINES >= 1,
+               "Panel is too short to draw a flash message box at all");
+
+ static_assert(MENU_FLASH_MAX_LINES * MENU_FLASH_LINE_HEIGHT + MENU_FLASH_BOX_CHROME
+                   <= MENU_PANEL_HEIGHT,
+               "A full flash message would be taller than the panel - shorten the "
+               "buffer, the line height or the box chrome");
+
+ static_assert(MENU_FLASH_MAX_COLS * MENU_FLASH_CHAR_WIDTH <= MENU_PANEL_WIDTH,
+               "A full flash message line would be wider than the panel");
+
+ static_assert(MENU_FLASH_MESSAGE_LEN <= 255,
+               "Flash message must stay within the uint8_t arithmetic used by "
+               "renderFlashMessage()");
+
  // Menu item types
  enum MenuItemType {
    MENU_ITEM_SUBMENU,
@@ -56,7 +108,7 @@
  typedef void (*ActionCallback)(void);
  typedef void (*ValueCallback)(int value);
  typedef void (*StringCallback)(const char* value);
- typedef void (*StatusRenderCallback)(Adafruit_SH1106G* display, uint8_t width, uint8_t height);
+ typedef void (*StatusRenderCallback)(MenuDisplay* display, uint8_t width, uint8_t height);
  typedef bool (*StatusInputCallback)(ButtonEvent event);  // Return true to consume event
  typedef void (*StatusEncoderCallback)(int delta);  // Called on encoder rotation in status screen
  
@@ -110,7 +162,7 @@
  class MenuSystem {
  private:
    // Display
-   Adafruit_SH1106G* display;
+   MenuDisplay* display;
    uint8_t screenWidth;
    uint8_t screenHeight;
 
@@ -141,20 +193,21 @@
    DisplayMode currentMode;
    
    // Numeric value editing state
-   int editingValue;
-   int editingMin;
-   int editingMax;
-   int editingStep;
+   int editingValue = 0;
+   int editingMin = 0;
+   int editingMax = 0;
+   int editingStep = 1;
    
-   // String editing state
-   char* editingBuffer;
-   uint8_t editingMaxLen;
-   uint8_t editingCursorPos;
-   uint8_t editingCharIndex;
-   const char* editingCharset;
+   // String editing state. The pointers start null so that they are never
+   // read as garbage by anything that runs before the first string edit.
+   char* editingBuffer = nullptr;
+   uint8_t editingMaxLen = 0;
+   uint8_t editingCursorPos = 0;
+   uint8_t editingCharIndex = 0;
+   const char* editingCharset = nullptr;
    
    // Either-Or state
-   bool editingEitherOr;
+   bool editingEitherOr = false;
    MenuItem* tempEditItem = nullptr;  // Persistent storage for direct edit operations
 
    // Encoder state (volatile for ISR)
@@ -195,7 +248,7 @@
    bool splashShown = false;
 
    // Flash message state
-   char flashMessage[64];
+   char flashMessage[MENU_FLASH_MESSAGE_LEN];
    unsigned long flashMessageStart = 0;
    unsigned long flashMessageDuration = 0;
    DisplayMode flashPreviousMode = MODE_STATUS_SCREEN;

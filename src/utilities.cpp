@@ -349,11 +349,13 @@ void getDiagsDataHandler(AsyncWebServerRequest *request) {
   featureString += "DEB ";
   #endif
 
-  #ifdef OLED_SSD1306
+  // Reported from the flag that actually selected the driver, so the
+  // diagnostics cannot disagree with the panel that was built in.
+  #ifdef MENU_DISPLAY_SSD1306
   featureString += "SSD1306 ";
   #endif
 
-  #ifdef OLED_SH1106
+  #ifdef MENU_DISPLAY_SH1106
   featureString += "SH1106 ";
   #endif
 
