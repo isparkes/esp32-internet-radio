@@ -53,7 +53,7 @@ String uniqHostname;
 // singleton object
 AsyncWebServer server(80);
 
-String lastWiFiScan = "";
+String lastWiFiScan = "[]";   // JSON array of SSIDs, see processScanResults()
 
 unsigned long confBtnReadMillis = 0;
 unsigned long backBtnReadMillis = 0;

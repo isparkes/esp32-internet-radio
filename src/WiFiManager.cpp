@@ -1,6 +1,9 @@
 #include "WiFiManager.h"
 #include "RadioMenuConfiguration.h"
 
+// Most SSIDs offered on the setup portal's network list
+#define MAX_PORTAL_SSIDS 20
+
 // ************************************************************
 // Utility: Set up WPS
 // ************************************************************
@@ -116,49 +119,103 @@ void WiFiManager_::startScanWiFiNetworks() {
 }
 
 // ************************************************************
+// Ask for a scan from another task
+//
+// startScanWiFiNetworks() changes WiFi mode and blocks for half a second, which
+// must not happen on the web server task - it would stall every other request.
+// The setup portal calls this instead and the main loop starts the scan.
+// ************************************************************
+void WiFiManager_::requestScanWiFiNetworks() {
+  _scanRequested = true;
+}
+
+// ************************************************************
+// Main loop hook - start any scan the web server asked for
+// ************************************************************
+void WiFiManager_::wifiOncePerLoop() {
+  if (_scanRequested) {
+    _scanRequested = false;
+    startScanWiFiNetworks();
+  }
+}
+
+// ************************************************************
+// Escape a string for inclusion in JSON
+//
+// SSIDs are arbitrary bytes and may hold quotes or backslashes, either of which
+// would break the network list the setup portal parses.
+// ************************************************************
+static String jsonEscape(const String &in) {
+  String out;
+  out.reserve(in.length() + 2);
+  for (unsigned int i = 0; i < in.length(); i++) {
+    char c = in.charAt(i);
+    if (c == '"' || c == '\\') {
+      out += '\\';
+      out += c;
+    } else if ((unsigned char)c >= 0x20) {
+      out += c;
+    }
+  }
+  return out;
+}
+
+// ************************************************************
 // Process the results of the SSID scan
 // ************************************************************
 void WiFiManager_::processScanResults() {
   int n = WiFi.scanComplete();
-  if (n == 0) {
-    debugMsgWfm("no networks found");
-    menuSystem.showFlashMessage("No networks found");
+  if (n <= 0) {
+    // 0 = nothing heard, negative = still running or the scan failed
+    debugMsgWfm(n == 0 ? "no networks found" : "scan unavailable");
+    menuSystem.showFlashMessage(n == 0 ? "No networks found" : "Scan failed");
+    lastWiFiScan = "[]";
   } else {
     debugMsgWfm("");
     debugMsgWfm(String(n) + " networks found");
     menuSystem.showFlashMessage(("Found " + String(n) + " networks").c_str());
+
+    // Build the list the setup portal reads from /api/getWiFiNetworks. One
+    // network often answers on several channels or through repeaters, so an
+    // SSID already listed is skipped, and the list is capped - a crowded
+    // location would otherwise build a long string on the heap.
+    String list = "[";
+    int listed = 0;
+    for (int i = 0; i < n && listed < MAX_PORTAL_SSIDS; i++) {
+      String ssid = WiFi.SSID(i);
+      if (ssid.length() == 0) {
+        continue;  // hidden network - nothing to show or type
+      }
+      // The quotes are part of the comparison, so "Home" does not match
+      // inside "Home Office"
+      String entry = "\"" + jsonEscape(ssid) + "\"";
+      if (list.indexOf(entry) >= 0) {
+        continue;
+      }
+      if (listed > 0) {
+        list += ',';
+      }
+      list += entry;
+      listed++;
+
+      #ifdef WFM_EXTENDED_DEBUG
+      debugMsgWfm(String(i) + " : " + ssid + " (" + WiFi.RSSI(i) + ")"
+                  + (WiFi.encryptionType(i) == WIFI_AUTH_OPEN ? " *" : ""));
+      #endif
+    }
+    list += ']';
+    lastWiFiScan = list;
+
+    #ifdef WFM_EXTENDED_DEBUG
+    debugMsgWfm("Returning network list: " + lastWiFiScan);
+    #endif
   }
+
+  // The scan results stay allocated - the WiFi menu reads them by index as it
+  // is drawn, so they must not be freed here.
   buildWifiMenuDynamic();
 }
 
-//     String result = "";
-//     for (int i = 0; i < n; ++i) {
-//       if (_ssidList.indexOf(WiFi.SSID(i)) > 0) {
-//         debugMsgWfm("Already have: " + WiFi.SSID(i));
-//       } else {
-//         debugMsgWfm("Add: " + WiFi.SSID(i));
-//         _ssidList = _ssidList + "," + String(WiFi.SSID(i));
-//       }
-//       #ifdef WFM_EXTENDED_DEBUG
-//       // Print SSID and RSSI for each network found
-//       bool encrypted = WiFi.encryptionType(i) == WIFI_AUTH_OPEN;
-//       String msg = String(i) + " : " + WiFi.SSID(i) + " (" + WiFi.RSSI(i) + ")";
-//       if (encrypted) {
-//         msg = msg + " *";
-//       }
-//       debugMsgWfm(msg);
-//       #endif
-//       if (result.length() > 0) {
-//         result = result + ",";
-//       }
-//       result = result + WiFi.SSID(i);
-//     }
-//     #ifdef WFM_EXTENDED_DEBUG
-//     debugMsgWfm("Returning network list: " + result);
-//     #endif
-//     lastWiFiScan = result;
-//   }
-// }
 
 // ************************************************************
 // Get the number of SSIDs we found so far

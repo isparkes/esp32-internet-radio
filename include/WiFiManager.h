@@ -38,6 +38,8 @@ class WiFiManager_ {
     void disconnectWiFi();
 
     void startScanWiFiNetworks();
+    void requestScanWiFiNetworks();
+    void wifiOncePerLoop();
     int getLastScanResultCount();
     String getLastScanResultSSID(int index);
     void wifiBeginWithCredentials();
@@ -51,6 +53,9 @@ class WiFiManager_ {
 
   private:
     bool _isOpenAP = false;
+    // Set from the web server task, acted on in the main loop - see
+    // requestScanWiFiNetworks()
+    volatile bool _scanRequested = false;
     std::unique_ptr<DNSServer>        dnsServer;    
 
     // For resolving names to esp32xxxxx.local

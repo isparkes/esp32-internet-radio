@@ -214,6 +214,7 @@ void performOncePerLoopProcessing() {
   // -------------------------------------------------------------------------------
 
   wifiManager.manageDNSInOpenAP();
+  wifiManager.wifiOncePerLoop();
 
   // -------------------------------------------------------------------------------
 

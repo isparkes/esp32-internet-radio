@@ -1,0 +1,77 @@
+<!DOCTYPE html><html><head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Internet Radio Setup</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#1a1a2e;color:#e0e0e0;padding:16px;max-width:480px;margin:0 auto}
+h1{color:#0f3460;background:#e0e0e0;padding:12px;border-radius:8px;text-align:center;margin-bottom:16px;font-size:1.3em}
+.card{background:#16213e;border-radius:8px;padding:16px;margin-bottom:12px}
+.card h2{font-size:1em;color:#a0a0a0;margin-bottom:8px}
+label{display:block;font-size:0.85em;color:#a0a0a0;margin:10px 0 4px}
+input{width:100%;background:#1a1a2e;color:#e0e0e0;border:1px solid #0f3460;border-radius:4px;padding:10px;font-size:1em}
+button{background:#0f3460;color:#fff;border:none;border-radius:4px;padding:12px;cursor:pointer;font-size:1em;width:100%;margin-top:14px}
+button:hover{background:#1a5276}
+button:disabled{background:#555;cursor:default}
+.net{padding:8px 0;border-bottom:1px solid #1a1a2e;cursor:pointer;color:#00d4ff}
+.net:last-child{border:none}
+.info{font-size:0.85em;color:#888;margin-top:8px}
+#msg{min-height:1.2em;color:#00d4ff;margin-top:10px;font-size:0.9em}
+</style>
+</head><body>
+<h1>Internet Radio Setup</h1>
+
+<div class="card">
+<h2>Networks</h2>
+<div id="nets" class="info">Scanning...</div>
+</div>
+
+<div class="card">
+<h2>Join a network</h2>
+<label for="ssid">Network name</label>
+<input id="ssid" autocapitalize="none" autocorrect="off" spellcheck="false">
+<label for="pw">Password</label>
+<input id="pw" type="password">
+<button id="save">Save and restart</button>
+<div id="msg"></div>
+<div class="info">The radio restarts after saving and joins the network. This
+setup page then disappears - reach the radio on your own network afterwards.</div>
+</div>
+
+<script>
+function api(u,m,b){return fetch(u,{method:m||'GET',headers:b?{'Content-Type':'application/x-www-form-urlencoded'}:{},body:b}).then(r=>r.json())}
+// Each fetch returns the previous scan's results and starts a new scan, so
+// retry a few times while the first one completes.
+var tries=0;
+function listNets(){
+api('/api/getWiFiNetworks').then(d=>{
+  var el=document.getElementById('nets');
+  if(d.connected==='true'){el.textContent='Already connected to '+d.SSID;return}
+  var names=Array.isArray(d.SSIDs)?d.SSIDs:[];
+  if(!names.length){
+    if(++tries<5){el.textContent='Scanning...';setTimeout(listNets,3000);return}
+    el.textContent='No networks listed - type the name below.';return;
+  }
+  el.innerHTML='';
+  names.forEach(n=>{
+    var r=document.createElement('div');r.className='net';r.textContent=n;
+    r.onclick=()=>{document.getElementById('ssid').value=n;document.getElementById('pw').focus()};
+    el.appendChild(r);
+  });
+  var again=document.createElement('div');again.className='info';
+  again.style.cursor='pointer';again.textContent='Scan again';
+  again.onclick=()=>{tries=0;document.getElementById('nets').textContent='Scanning...';listNets()};
+  el.appendChild(again);
+}).catch(()=>{document.getElementById('nets').textContent='Scan unavailable - type the name below.'});
+}
+document.getElementById('save').onclick=function(){
+  var s=document.getElementById('ssid').value, p=document.getElementById('pw').value;
+  var msg=document.getElementById('msg');
+  if(!s.length||!p.length){msg.textContent='Enter both a network name and a password.';return}
+  this.disabled=true;msg.textContent='Saving...';
+  api('/api/postWiFiCredentials','POST','SSID='+encodeURIComponent(s)+'&password='+encodeURIComponent(p))
+    .then(d=>{msg.textContent=(d.status||'Saved')+' - restarting.'})
+    .catch(()=>{msg.textContent='Saved - restarting.'});
+};
+listNets();
+</script>
+</body></html>
