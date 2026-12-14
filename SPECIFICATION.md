@@ -91,7 +91,7 @@ Connected to a PCM5102 DAC module.
 
 | Control | GPIO | Function |
 |---------|------|----------|
-| Encoder CLK | 5 | Scroll/adjust values |
+| Encoder CLK | 26 | Scroll/adjust values |
 | Encoder DT | 14 | Direction sense |
 | Encoder SW | 27 | Click to select |
 | Confirm | 13 | Play/confirm action |
@@ -125,6 +125,8 @@ Status Screen (default)
           ├─ Blank (0=off) (OLED blanking timeout, minutes)
           ├─ Debug 10m (debug builds only)
           └─ Reset WiFi
+              ├─ No - cancel
+              └─ Yes - reset
 ```
 
 The status screen shows: title bar, play/stop/resync icon, playback state, volume bar, buffer fill bar, and a scrolling song title. The encoder adjusts volume, confirm button toggles play/stop, encoder click enters the menu, back button shows a 3-second info overlay.
@@ -185,6 +187,57 @@ the LED between 3V3 and the pin need it set to `LOW`.
 4. **Captive Portal** — opens AP mode with DNS spoofing, serves credential entry page
 5. **Manual** — SSID/password entry via OLED menu string editor
 
+`Reset WiFi` under System clears the stored credentials, but only after a
+confirmation submenu (`No - cancel` / `Yes - reset`). That submenu is rebuilt by
+both `buildSystemMenuDynamic()` and `buildRadioMenus()`, because
+`clearMenuItems()` deletes a child menu along with its parent item.
+
+### No-Network Acquisition Cycle
+
+With no usable network the radio has nothing to do, so rather than sitting on a
+dead status screen it goes looking for one. `WiFiManager_` runs a small state
+machine (`WiFiAcqPhase`: `OFF`, `ARMED`, `WPS`, `PORTAL`) driven from
+`updateAcquisition()`, called once per main loop pass by `wifiOncePerLoop()`.
+
+`setup()` arms it when WiFi is wanted but not yet established:
+
+| Condition at boot | Action |
+|-------------------|--------|
+| `WifiOnAtStart` off | nothing — WiFi is deliberately off |
+| Credentials stored | `connectToLastAP()`, then `armAcquisition(WIFI_CONNECT_GRACE_SECS)` |
+| No credentials | `armAcquisition(0)` — straight into the cycle |
+
+The grace period (`ARMED`) gives the stored AP time to answer before the cycle
+takes over. After that the phases alternate indefinitely: `WPS` for
+`WIFI_WPS_PHASE_SECS`, then `PORTAL` for `WIFI_PORTAL_PHASE_SECS`, back to
+`WPS`, and so on. Entering `PORTAL` opens the soft AP and the DNS responder;
+leaving it calls `closeAccessPortal()`. The timings are indicative only — a
+phase ends on whichever loop pass notices it has expired, and the comparison is
+rollover-safe (`(long)(millis() - _acqPhaseEnd) >= 0`).
+
+| Define (`Defs.h`) | Default | Meaning |
+|-------------------|---------|---------|
+| `WIFI_CONNECT_GRACE_SECS` | 20 | Wait for the stored AP before cycling |
+| `WIFI_WPS_PHASE_SECS` | 60 | Length of the WPS phase |
+| `WIFI_PORTAL_PHASE_SECS` | 120 | Length of the captive portal phase |
+
+While acquiring, `renderRadioStatus()` hands over to `renderAcquisitionScreen()`,
+which replaces the status screen with `--- No WiFi ---`, what the user is meant
+to do about it (press the router's WPS button, or join the soft AP and browse to
+its address) and a large countdown to the next phase change.
+
+Two things stop the cycle:
+
+- **Connecting.** `ARDUINO_EVENT_WIFI_STA_GOT_IP` calls `stopAcquisition()`, and
+  so does any WiFi menu action that takes over manually. WPS FAILED/TIMEOUT
+  events are swallowed while the portal phase is running, because the WPS
+  attempt they refer to has already been abandoned.
+- **Someone using the portal.** The captive portal handler calls
+  `portalEngaged()` on every page hit. `updateAcquisition()` then returns early,
+  so the portal stays open for as long as it takes to type a password in, and
+  the display switches to *Portal in use / Enter WiFi details / on your device*
+  with no countdown.
+
 ### mDNS
 
 Device registers as `<hostname>.local` for local network discovery.
@@ -196,7 +249,7 @@ Device registers as `<hostname>.local` for local network discovery.
 | URL | Source | Description |
 |-----|--------|-------------|
 | `/` | SPIFFS `/web/index.html` | Landing page with navigation |
-| `/radio` | PROGMEM | Radio control panel (station list, playback, volume) |
+| `/radio` | SPIFFS `/web/radio.html` | Radio control panel (station list, playback, volume) |
 | `/web/diags.html` | SPIFFS | System diagnostics display |
 | `/web/portal.html` | SPIFFS | Captive portal WiFi setup |
 
@@ -232,7 +285,18 @@ All pages use inline CSS/JS with no external dependencies. Dark theme, mobile-re
 |----------|--------|---------|----------|
 | `/api/postWiFiCredentials` | POST | `{ ssid, password }` | — |
 | `/api/credentials` | GET | — | `{ ssid, password }` |
-| `/api/getWiFiNetworks` | GET | — | Scanned network list (AP mode) |
+| `/api/getWiFiNetworks` | GET | — | Connected: `{ connected: "true", SSID }`. Otherwise `{ connected: "false", SSIDs: [ ... ] }` |
+
+A GET on `/api/getWiFiNetworks` answers from `lastWiFiScan` — the result of the
+previous scan — and *then* asks for a new one, so the portal page shows results
+one refresh behind. Its **Rescan** button works around that by firing a request,
+waiting, and re-reading. The request only raises a flag:
+`requestScanWiFiNetworks()` runs on the web server task, while the scan itself
+is started from the main loop, as are the collection of its results and the
+acquisition state machine. `processScanResults()` builds `lastWiFiScan` as a
+de-duplicated, escaped JSON array of at most `MAX_PORTAL_SSIDS` (20) entries.
+The OLED *Scan WiFi* menu does not use `lastWiFiScan` at all — it reads
+`WiFi.scanComplete()` / `WiFi.SSID(i)` directly as the menu is rebuilt.
 
 #### Utilities
 
@@ -316,7 +380,7 @@ falls back to running inline from `audioOncePerLoop()`.
 | Define | Values | Description |
 |--------|--------|-------------|
 | `OLED_SH1106` | `OLED_SH1106` / `OLED_SSD1306` | OLED controller type |
-| `DEBUG` | `DEBUG` / `DEBUG_OFF` | Enable serial debug logging |
+| `DEBUG` | `DEBUG` / `DEBUG_OFF` | Enable serial debug logging (currently `DEBUG`; costs ~34 KB of flash) |
 | `FEATURE_MENU` | defined or not | Enable OLED menu system |
 | `MAX_GAIN` | float (default 1.2) | Audio gain ceiling |
 | `DEFAULT_OLED_BLANK_MINS` | int (default 0) | Factory default OLED blanking timeout, 0 = never |
@@ -332,5 +396,5 @@ falls back to running inline from `audioOncePerLoop()`.
 ## Known Constraints
 
 - Web page polling (auto-refresh) causes audio breakup due to WiFi bandwidth contention; web pages use one-time data fetch only
-- The dual OTA partition layout caps the app image at 1536 KB, which is most of the reason flash sits around 83% full
+- The dual OTA partition layout caps the app image at 1536 KB, which is most of the reason flash sits around 85% full with `DEBUG` enabled
 - ArduinoJson v5 (not v6/v7) due to existing codebase patterns

@@ -46,13 +46,40 @@ Connect power. The status LED flashes rapidly while the radio boots, a splash
 screen appears on the display, and a short startup jingle plays through the
 speakers — if you hear the jingle, the audio path is working end to end.
 
-The display then settles on the status screen (§4).
+The display then settles on the status screen (§4) — or, if it has no network
+to join, on the WiFi hunt described in §2.2.
 
 ### 2.2 Connecting to WiFi
 
-Out of the box the radio has no WiFi credentials, so it stays offline until you
-give it some. There are four ways to do that, all under **WiFi** in the menu
-(§6). Pick whichever suits your router.
+Out of the box the radio has no WiFi credentials, and a radio with no network
+has nothing to play, so it goes looking for one by itself. If it cannot get
+online within about twenty seconds of starting up — at first switch-on, or on
+any later boot where the stored network is not there — it puts the status screen
+aside and alternates between two methods until one of them works:
+
+- **Waiting for WPS**, for about a minute. The display asks you to press the
+  WPS button on your router. Press it and the radio joins without you typing
+  anything at all.
+- **Running the setup portal**, for about two minutes. The display shows the
+  name of the WiFi network the radio is offering — **ESP32-xxxxxx**, where the
+  last six characters come from its MAC address — and the address to browse to,
+  normally `192.168.4.1`.
+
+Each screen counts down to the next switch, and the pair repeat for as long as
+it takes. The times are approximate; the radio is not timing you to the second.
+
+Open the setup page and the countdown stops: the display changes to *Portal in
+use — enter WiFi details on your device*, and the portal stays up for as long as
+you need rather than closing halfway through a password. Pick your network from
+the list, type the password and save.
+
+If the list is empty or your network is missing, press **Rescan** and give it a
+few seconds. The page shows the result of the *previous* scan, so a second press
+— or a reload — is sometimes what makes a network appear.
+
+You can also start any of these yourself from the menu, under **WiFi** (§6),
+which is how to move the radio to a different network while it is still happily
+connected to the old one.
 
 **Captive portal (works with any router)**
 
@@ -179,8 +206,11 @@ Main Menu
       ├─ Save Config     — write settings to flash (§11)
       ├─ WiFi at Start   — connect to the stored network on boot
       ├─ Blank (0=off)   — display blanking timeout in minutes (§12)
-      └─ Reset WiFi      — forget the stored credentials
+      └─ Reset WiFi      — forget the stored credentials (asks first)
 ```
+
+*Reset WiFi* opens a short confirmation menu — **No - cancel** or
+**Yes - reset** — so a mis-click cannot wipe your credentials.
 
 The WiFi entries change with the situation — *Disconnect WiFi* only appears
 while connected, for instance — so the menu will not always look identical.
@@ -343,12 +373,13 @@ Do not cut the power during an upload.
 
 | What | How |
 |------|-----|
-| Forget WiFi credentials | Menu → **System** → **Reset WiFi**, or browse to `/utils/resetwifi` |
+| Forget WiFi credentials | Menu → **System** → **Reset WiFi** → **Yes - reset**, or browse to `/utils/resetwifi` |
 | Reset settings to defaults | Browse to `/utils/resetoptions` |
 | Erase everything, including stations | Browse to `/utils/resetall` |
 
 After a full reset the radio comes back with no WiFi credentials and the
-default station, exactly as it left the bench — start again from §2.
+default station, exactly as it left the bench. It will start hunting for a
+network on its own (§2.2); there is nothing you have to do first.
 
 ---
 
@@ -382,7 +413,15 @@ the radio is not connected: redo §2.2.
 
 **The captive portal page does not open**
 Browse to `http://192.168.4.1` by hand. Some phones need mobile data turned off
-before they will talk to a network that has no internet connection.
+before they will talk to a network that has no internet connection. Check the
+display, too: if the radio has moved on to its WPS phase the portal network is
+no longer there, and you need to wait for it to come back round (§2.2).
+
+**The portal shows no networks, or not the one you want**
+Press **Rescan** and wait a few seconds. The page shows the previous scan's
+result, so the first press often returns the same empty list and the second
+shows the networks. A reload does the same thing. Remember that the radio is
+2.4 GHz only — a 5 GHz network will never appear.
 
 **An info page disappears before you can read it**
 Hold the Back button down instead of pressing it (§5).

@@ -25,7 +25,7 @@ An ESP32-based internet radio with an OLED menu system and web interface. The ra
 | I2S DOUT/DIN | 25 |
 | I2C SDA | 21 |
 | I2C SCL | 22 |
-| Encoder CLK | 5 |
+| Encoder CLK | 26 |
 | Encoder DT | 14 |
 | Encoder SW | 27 |
 | Confirm Button | 13 |
@@ -43,6 +43,7 @@ An ESP32-based internet radio with an OLED menu system and web interface. The ra
 - **Play at Start** — optionally resume the saved station by itself once WiFi connects after a boot
 - **Web Interface** — station management, playback control, volume, and diagnostics
 - **WiFi Management** — WPS, SmartConfig, captive portal, and manual credential entry
+- **WiFi Acquisition** — with no network to join, the radio alternates WPS and the captive portal by itself, counting down on the display, until it gets online
 - **Persistent Storage** — stations, configuration, and statistics saved to SPIFFS; System → Save Config also stores the current volume and station for the next boot
 - **OTA Updates** — firmware and SPIFFS images uploadable over WiFi, plus ArduinoOTA
 
@@ -72,6 +73,7 @@ Once connected to WiFi, access the device at `http://<device-ip>/` or `http://<h
 - **Radio Control** (`/radio`) — play/stop stations, manage station list, volume slider
 - **Diagnostics** (`/web/diags.html`) — system info, uptime and total play time, memory, firmware, partition table
 - **Firmware Update** (`/update`) — upload a new firmware image; `/updatefs` does the same for the SPIFFS image
+- **WiFi Setup** (`/web/portal.html`) — served to any address while the captive portal is open: network list, Rescan button, credential entry
 
 ### REST API
 
@@ -86,6 +88,8 @@ Once connected to WiFi, access the device at `http://<device-ip>/` or `http://<h
 | `/api/play` | POST | Play station by index |
 | `/api/stop` | POST | Stop playback |
 | `/api/volume` | POST | Set volume (0-100) |
+| `/api/getWiFiNetworks` | GET | Last scan result, and starts a fresh scan |
+| `/api/postWiFiCredentials` | POST | Store SSID/password from the portal |
 
 ## Configuration
 
@@ -98,7 +102,7 @@ Edit `include/Configuration.h` to change:
 - `LED_ON_LEVEL` (in `Defs.h`) — logic level that lights the onboard LED; set to `LOW` if the LED is inverted
 - `DEFAULT_AUDIO_BALANCE` — factory default stereo balance (default 0 = centre)
 - `MAX_AUDIO_BALANCE` / `AUDIO_BALANCE_STEP` — balance range either side of centre and menu step size
-- `DEBUG` — enable serial debug output
+- `DEBUG` — enable serial debug output (`DEBUG` or `DEBUG_OFF`; currently `DEBUG`)
 
 Runtime settings — display blanking timeout and stereo balance — are changed from the
 OLED menu and persisted to `/config/config.json`; the defines above only supply the
