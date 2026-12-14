@@ -575,10 +575,29 @@ void feedWatchdog() {
 
 
 // ************************************************************
+// Serve a page from SPIFFS
+//
+// request->send(SPIFFS, ...) answers a missing file with 501 "Handler did not
+// handle the request", because beginResponse() returns NULL and the request
+// then ends with no response at all. That reads like a routing fault rather
+// than what it is - a file that was never uploaded - so check first and say so.
+// ************************************************************
+void sendSpiffsPage(AsyncWebServerRequest *request, const char *path, const char *contentType) {
+  if (!SPIFFS.exists(path)) {
+    debugMsgUtl(String("Not in SPIFFS: ") + path);
+    request->send(404, "text/plain",
+                  String(path) + " is not on the filesystem.\n"
+                  "Upload the filesystem image as well as the firmware.");
+    return;
+  }
+  request->send(SPIFFS, path, contentType);
+}
+
+// ************************************************************
 // Serve the radio web page
 // ************************************************************
 void radioPageHandler(AsyncWebServerRequest *request) {
-  request->send(SPIFFS, "/web/radio.html", "text/html");
+  sendSpiffsPage(request, "/web/radio.html", "text/html");
 }
 
 // ************************************************************

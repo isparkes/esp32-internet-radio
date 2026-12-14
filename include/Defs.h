@@ -12,6 +12,14 @@
 
 #define SERIAL_BAUD_RATE 115200
 
+// WiFi acquisition. The radio is no use without a network, so a start with no
+// connection drops into a cycle: listen for a WPS push, then open the setup
+// portal, over and over until it gets on air. The grace period is how long a
+// saved network has to answer before that cycle takes over.
+#define WIFI_WPS_PHASE_SECS     60
+#define WIFI_PORTAL_PHASE_SECS  120
+#define WIFI_CONNECT_GRACE_SECS 20
+
 // Onboard LED 
 #define LED_PIN 2
 

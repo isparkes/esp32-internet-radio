@@ -103,16 +103,22 @@ void reconnectPreviousCb() {
 }
 
 void connectWPSCb() {
+  // Taking over by hand ends the automatic cycle
+  wifiManager.stopAcquisition();
   wifiManager.connectWithWPS();
   buildWifiMenuDynamic();
 }
 
 void smartConfigCb() {
+  // Taking over by hand ends the automatic cycle
+  wifiManager.stopAcquisition();
   wifiManager.startSmartConfig();
   buildWifiMenuDynamic();
 }
 
 void openAccessPointCb() {
+  // Taking over by hand ends the automatic cycle
+  wifiManager.stopAcquisition();
   wifiManager.openAccessPortal();
   buildWifiMenuDynamic();
 }
@@ -183,9 +189,37 @@ void debugOn10minsCb() {
 }
 #endif
 
-void resetWiFiInfoCb() {
-  resetWiFi();
+// Forgetting the network is destructive and cannot be undone from the panel,
+// so it sits behind a confirmation submenu - see addResetWiFiItem()
+void cancelResetWiFiCb() {
   buildSystemMenuDynamic();
+}
+
+void confirmResetWiFiCb() {
+  resetWiFi();
+
+  // Rebuild first: this frees the confirm menu we are standing in and puts us
+  // back on System, so the flash message has somewhere to return to
+  buildSystemMenuDynamic();
+  buildWifiMenuDynamic();
+  menuSystem.navigateToMenu(systemMenu);
+  menuSystem.showFlashMessage("WiFi reset");
+}
+
+// ************************************************************
+// Add the confirmed "Reset WiFi" entry to the System menu
+//
+// The confirm menu has to be built fresh each time, because clearMenuItems()
+// on the System menu frees it along with everything else hanging off it.
+// "No" is added first so it is what a stray click lands on.
+// ************************************************************
+static MenuItem* resetWiFiConfirmMenu = nullptr;
+
+static void addResetWiFiItem() {
+  resetWiFiConfirmMenu = menuSystem.createMenu("Reset WiFi?");
+  menuSystem.addAction(resetWiFiConfirmMenu, "No - cancel", cancelResetWiFiCb);
+  menuSystem.addAction(resetWiFiConfirmMenu, "Yes - reset", confirmResetWiFiCb);
+  menuSystem.addSubmenu(systemMenu, "Reset WiFi", resetWiFiConfirmMenu);
 }
 
 // ************************************************************
@@ -289,7 +323,7 @@ void buildSystemMenuDynamic() {
   #ifdef DEBUG
   menuSystem.addAction(systemMenu, "Debug 10m", debugOn10minsCb);
   #endif
-  menuSystem.addAction(systemMenu, "Reset WiFi", resetWiFiInfoCb);
+  addResetWiFiItem();
 
   menuSystem.navigateToMenu(systemMenu);
 }
@@ -354,7 +388,7 @@ void buildRadioMenus() {
   #ifdef DEBUG
   menuSystem.addAction(systemMenu, "Debug 10m", debugOn10minsCb);
   #endif
-  menuSystem.addAction(systemMenu, "Reset WiFi", resetWiFiInfoCb);
+  addResetWiFiItem();
 
   menuSystem.addSubmenu(mainMenu, "Stations", stationsMenu);
   menuSystem.addSubmenu(mainMenu, "Audio", audioMenu);
@@ -590,9 +624,67 @@ static void renderBuildInfoPage(MenuDisplay* display, uint8_t width) {
 }
 
 // ************************************************************
+// No-network acquisition screen
+//
+// Shown instead of the status screen while the radio is hunting for a network:
+// what it is offering right now, and how long that lasts before it moves on to
+// the other method. The cycle repeats until something answers.
+// ************************************************************
+static void renderAcquisitionScreen(MenuDisplay* display, uint8_t width) {
+  display->setTextSize(1);
+  display->setTextColor(MENU_COLOR_WHITE);
+
+  const char* title = "--- No WiFi ---";
+  display->setCursor((width - strlen(title) * 6) / 2, 2);
+  display->print(title);
+  display->drawLine(0, 12, width, 12, MENU_COLOR_WHITE);
+
+  if (wifiManager.acquisitionPhase() == WIFI_ACQ_WPS) {
+    display->setCursor(0, 18);
+    display->print("Press the WPS");
+    display->setCursor(0, 28);
+    display->print("button on your");
+    display->setCursor(0, 38);
+    display->print("router");
+  } else if (wifiManager.isPortalEngaged()) {
+    // Someone has the portal open: the cycle is held, so there is no countdown
+    // to show - tell them to finish the job on the device they are holding
+    display->setCursor(0, 20);
+    display->print("Portal in use");
+    display->setCursor(0, 34);
+    display->print("Enter WiFi details");
+    display->setCursor(0, 44);
+    display->print("on your device");
+    return;
+  } else {
+    display->setCursor(0, 18);
+    display->print("Join WiFi network");
+    display->setCursor(0, 28);
+    printClipped(display, WiFi.softAPSSID().c_str());
+    display->setCursor(0, 38);
+    printClipped(display, WiFi.softAPIP().toString().c_str());
+  }
+
+  // Countdown to the switch, large and centred on the bottom row
+  unsigned int secs = wifiManager.acquisitionSecsLeft();
+  char buf[8];
+  snprintf(buf, sizeof(buf), "%u:%02u", secs / 60, secs % 60);
+  display->setTextSize(2);
+  display->setCursor((width - strlen(buf) * 12) / 2, 48);
+  display->print(buf);
+  display->setTextSize(1);
+}
+
+// ************************************************************
 // Status screen renderer
 // ************************************************************
 void renderRadioStatus(MenuDisplay* display, uint8_t width, uint8_t height) {
+
+  // No network: show what we are doing about it instead of a dead status screen
+  if (wifiManager.isAcquiring()) {
+    renderAcquisitionScreen(display, width);
+    return;
+  }
 
   // Geek-info overlay - shown for a short while after the back button is pressed
   if (millis() < geekInfoUntil) {

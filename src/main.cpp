@@ -104,11 +104,19 @@ void setup() {
   if (cc->WifiOnAtStart && wifiManager.wifiCredentialsReceived()) {
     debugMsgInr("Connecting to previous AP");    
     wifiManager.connectToLastAP();
+
+    // If the saved network does not answer, go looking for one instead - the
+    // radio cannot play anything without a connection
+    wifiManager.armAcquisition(WIFI_CONNECT_GRACE_SECS);
   } else {
     if (!cc->WifiOnAtStart) {
+      // WiFi was deliberately turned off for this start, so leave it off
       debugMsgInr("Skipping connect to previous AP - told not to");
     } else if (!wifiManager.wifiCredentialsReceived()) {
       debugMsgInr("Skipping connect to previous AP - no AP defined");
+
+      // Nothing to connect to - start acquiring a network straight away
+      wifiManager.armAcquisition(0);
     }
   }
 

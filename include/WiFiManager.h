@@ -13,6 +13,14 @@
 
 const byte    DNS_PORT                = 53;
 
+// Phases of the no-network acquisition cycle - see armAcquisition()
+enum WiFiAcqPhase : uint8_t {
+  WIFI_ACQ_OFF = 0,  // not acquiring
+  WIFI_ACQ_ARMED,    // giving the saved network its grace period first
+  WIFI_ACQ_WPS,      // listening for a WPS push
+  WIFI_ACQ_PORTAL    // setup portal open
+};
+
 class WiFiManager_ {
   private:
     WiFiManager_() = default; // Make constructor private
@@ -39,6 +47,16 @@ class WiFiManager_ {
 
     void startScanWiFiNetworks();
     void requestScanWiFiNetworks();
+
+    // No-network acquisition cycle
+    void armAcquisition(unsigned long graceSecs);
+    void stopAcquisition();
+    bool isAcquiring();
+    WiFiAcqPhase acquisitionPhase();
+    unsigned int acquisitionSecsLeft();
+    void portalEngaged();
+    bool isPortalEngaged();
+
     void wifiOncePerLoop();
     int getLastScanResultCount();
     String getLastScanResultSSID(int index);
@@ -56,6 +74,17 @@ class WiFiManager_ {
     // Set from the web server task, acted on in the main loop - see
     // requestScanWiFiNetworks()
     volatile bool _scanRequested = false;
+    // Results of the scan now in the driver have already been taken
+    bool _scanResultsTaken = false;
+
+    // No-network acquisition cycle
+    WiFiAcqPhase  _acqPhase    = WIFI_ACQ_OFF;
+    unsigned long _acqPhaseEnd = 0;          // millis() when this phase is up
+    // Set from the web server task when somebody loads the portal page
+    volatile bool _portalEngaged = false;
+    void beginAcqPhase(WiFiAcqPhase phase);
+    void updateAcquisition();
+    void closeAccessPortal();
     std::unique_ptr<DNSServer>        dnsServer;    
 
     // For resolving names to esp32xxxxx.local

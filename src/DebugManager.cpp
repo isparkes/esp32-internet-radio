@@ -34,14 +34,16 @@ void DebugManager_::debugMsgCont(String message) {
 // defined number of seconds
 // ************************************************************
 void DebugManager_::debugAutoOffCheck() {
-  if (_state) {
-    if (_debugForSecs > 0) {
-      _debugForSecs--;
-    }
-    if (_debugForSecs == 0) {
-      debugMsg("[DBG]", "Auto off");
-      _state = false;
-    }
+  // Zero means nobody asked for a timed auto-off, so leave debugging as it is.
+  // The counter starts at zero, so without this the very first call - one
+  // second after boot - would turn debugging off and announce it.
+  if (!_state || _debugForSecs == 0) {
+    return;
+  }
+
+  if (--_debugForSecs == 0) {
+    debugMsg("[DBG]", "Auto off");
+    _state = false;
   }
 }
 
@@ -75,7 +77,7 @@ DebugManager_ &DebugManager_::getInstance() {
 // be called from a callback.
 // ************************************************************
 void debugManagerLink(String message) {
-  debugManager.debugMsg("[CBK]: ", message);
+  debugManager.debugMsg("[CBK]", message);
 }
 
 DebugManager_ &debugManager = debugManager.getInstance();

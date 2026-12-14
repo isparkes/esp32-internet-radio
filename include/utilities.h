@@ -57,6 +57,9 @@ void enableWatchdog();
 void disableWatchdog();
 void feedWatchdog();
 
+// Serve a page from SPIFFS, with a readable message if it is not there
+void sendSpiffsPage(AsyncWebServerRequest *request, const char *path, const char *contentType = "");
+
 // Radio web interface handlers
 void radioPageHandler(AsyncWebServerRequest *request);
 void getStationsHandler(AsyncWebServerRequest *request);

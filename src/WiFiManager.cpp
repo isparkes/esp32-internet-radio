@@ -35,6 +35,7 @@ void WiFiEvent(WiFiEvent_t event, arduino_event_info_t info)
     debugMsgWfm("IP Address: " + WiFi.localIP().toString());
     debugMsgWfm("MAC Address: " + WiFi.macAddress());
     debugMsgWfm("Host name: " + String(WiFi.getHostname()));
+    wifiManager.stopAcquisition();
     wifiManager.saveWiFiCredentials(WiFi.SSID(), WiFi.psk());
     wifiManager.startWiFiServices();
     menuSystem.showFlashMessage(("Connected to\n" + WiFi.SSID()).c_str());
@@ -53,22 +54,29 @@ void WiFiEvent(WiFiEvent_t event, arduino_event_info_t info)
     WiFi.begin();
     break;
   case ARDUINO_EVENT_WPS_ER_FAILED:
-    debugMsgWfm("WPS Failed, retrying");
-    menuSystem.showFlashMessage("WPS failed, retrying");
-    esp_wifi_wps_disable();
-    esp_wifi_wps_enable(&wps_config);
-    esp_wifi_wps_start(0);
-    break;
   case ARDUINO_EVENT_WPS_ER_TIMEOUT:
-    debugMsgWfm("WPS Timedout, retrying");
-    menuSystem.showFlashMessage("WPS timeout, retrying");
+    // The acquisition cycle gives WPS a fixed window and then hands the radio
+    // to the portal. A late failure once that has happened must not restart
+    // WPS underneath it - the cycle will come back round to WPS by itself.
+    if (wifiManager.acquisitionPhase() == WIFI_ACQ_PORTAL) {
+      debugMsgWfm("WPS ended - portal has the radio now");
+      esp_wifi_wps_disable();
+      break;
+    }
+    debugMsgWfm(event == ARDUINO_EVENT_WPS_ER_FAILED ? "WPS Failed, retrying"
+                                                     : "WPS Timedout, retrying");
+    if (!wifiManager.isAcquiring()) {
+      menuSystem.showFlashMessage(event == ARDUINO_EVENT_WPS_ER_FAILED
+                                    ? "WPS failed, retrying"
+                                    : "WPS timeout, retrying");
+    }
     esp_wifi_wps_disable();
     esp_wifi_wps_enable(&wps_config);
     esp_wifi_wps_start(0);
     break;
   case ARDUINO_EVENT_WIFI_SCAN_DONE:
+    // Nothing to do - wifiOncePerLoop() picks the results up on the main loop
     debugMsgWfm("Scan complete");
-    wifiManager.processScanResults();
     break;
   case ARDUINO_EVENT_WIFI_READY:
     debugMsgWfm("WiFi ready");
@@ -107,15 +115,39 @@ void WiFiManager_::setUpWiFi() {
 // Process the results of the SSID scan
 // ************************************************************
 void WiFiManager_::startScanWiFiNetworks() {
+  // One scan at a time. scanNetworks() throws the previous results away
+  // before it starts, so restarting while one is in flight means never
+  // collecting any.
+  if (WiFi.scanComplete() == WIFI_SCAN_RUNNING) {
+    debugMsgWfm("Scan already running - leaving it alone");
+    return;
+  }
+
   debugMsgWfm("Start wifi scan");
   menuSystem.showFlashMessage("Scanning...");
-  WiFi.onEvent(WiFiEvent, ARDUINO_EVENT_SC_SCAN_DONE);
 
+  // Quieten the station side first. esp_wifi_scan_start() refuses while the
+  // station is still associating or retrying, which is exactly the state the
+  // portal leaves it in - and why a scan asked for from the portal page failed
+  // while the same scan from the menu worked. disconnect() defaults to leaving
+  // the radio on and only touches the station interface, so the soft AP keeps
+  // running and portal clients stay connected.
   WiFi.mode(WIFI_AP_STA);
   WiFi.disconnect();
   delay(500);
 
-  WiFi.scanNetworks(true);
+  // -1 (RUNNING) means it started, -2 (FAILED) means esp_wifi_scan_start()
+  // refused and no results will ever arrive
+  int16_t started = WiFi.scanNetworks(true);
+  debugMsgWfm("scanNetworks returned " + String(started));
+  if (started == WIFI_SCAN_FAILED) {
+    debugMsgWfm("Scan would not start");
+    menuSystem.showFlashMessage("Scan failed");
+    return;
+  }
+
+  // Whatever is in the driver now is on its way out - take the next results
+  _scanResultsTaken = false;
 }
 
 // ************************************************************
@@ -137,6 +169,155 @@ void WiFiManager_::wifiOncePerLoop() {
     _scanRequested = false;
     startScanWiFiNetworks();
   }
+
+  // Take the results whenever the driver has some we have not seen. A count of
+  // zero or more means a scan finished; anything negative means one is running
+  // or there are none, which re-arms us for the next lot.
+  //
+  // This asks the driver what it has rather than tracking the scan ourselves:
+  // no flags to get stuck, no timing assumptions, and a transient reading
+  // right after a start simply re-arms instead of throwing the scan away.
+  //
+  // It runs here and not in the WiFi event handler because
+  // processScanResults() rebuilds the WiFi menu, which must not be freed and
+  // rebuilt on the event task while the main loop is drawing it.
+  if (WiFi.scanComplete() >= 0) {
+    if (!_scanResultsTaken) {
+      _scanResultsTaken = true;
+      processScanResults();
+    }
+  } else {
+    _scanResultsTaken = false;
+  }
+
+  updateAcquisition();
+}
+
+// ************************************************************
+// Start the no-network acquisition cycle
+//
+// The radio is no use without a network, so rather than sitting on a status
+// screen that says "no WiFi" it goes looking for one: a WPS window, then the
+// setup portal, repeating until something answers. graceSecs holds the cycle
+// off for a while first, to let a saved network connect in peace.
+// ************************************************************
+void WiFiManager_::armAcquisition(unsigned long graceSecs) {
+  if (WiFi.isConnected()) {
+    return;
+  }
+  debugMsgWfm("WiFi acquisition armed, grace " + String(graceSecs) + "s");
+  _acqPhase    = WIFI_ACQ_ARMED;
+  _acqPhaseEnd = millis() + graceSecs * 1000UL;
+}
+
+// ************************************************************
+// Leave the acquisition cycle, shutting down whatever it was running
+// ************************************************************
+void WiFiManager_::stopAcquisition() {
+  if (_acqPhase == WIFI_ACQ_OFF) {
+    return;
+  }
+  debugMsgWfm("WiFi acquisition stopped");
+  if (_acqPhase == WIFI_ACQ_WPS) {
+    esp_wifi_wps_disable();
+  } else if (_acqPhase == WIFI_ACQ_PORTAL) {
+    closeAccessPortal();
+  }
+  _acqPhase      = WIFI_ACQ_OFF;
+  _portalEngaged = false;
+}
+
+bool WiFiManager_::isAcquiring() {
+  return _acqPhase == WIFI_ACQ_WPS || _acqPhase == WIFI_ACQ_PORTAL;
+}
+
+WiFiAcqPhase WiFiManager_::acquisitionPhase() {
+  return _acqPhase;
+}
+
+// ************************************************************
+// Somebody has the portal page open
+//
+// Called from the web server task every time the captive page is served. While
+// the portal is being used the acquisition cycle holds still - moving on to a
+// WPS window would drop the AP out from under whoever is typing their
+// password into it.
+// ************************************************************
+void WiFiManager_::portalEngaged() {
+  if (_acqPhase == WIFI_ACQ_PORTAL && !_portalEngaged) {
+    debugMsgWfm("Portal in use - holding");
+    _portalEngaged = true;
+  }
+}
+
+bool WiFiManager_::isPortalEngaged() {
+  return _portalEngaged;
+}
+
+// ************************************************************
+// Seconds left in the current phase, rounded up so the countdown ends at 0
+// ************************************************************
+unsigned int WiFiManager_::acquisitionSecsLeft() {
+  long remaining = (long)(_acqPhaseEnd - millis());
+  if (remaining < 0) {
+    remaining = 0;
+  }
+  return (unsigned int)((remaining + 999) / 1000);
+}
+
+// ************************************************************
+// Switch the acquisition cycle to its next phase
+// ************************************************************
+void WiFiManager_::beginAcqPhase(WiFiAcqPhase phase) {
+  // Shut down the phase we are leaving before starting the next one - WPS and
+  // the soft AP cannot both own the radio
+  if (_acqPhase == WIFI_ACQ_WPS) {
+    esp_wifi_wps_disable();
+  } else if (_acqPhase == WIFI_ACQ_PORTAL) {
+    closeAccessPortal();
+  }
+
+  _acqPhase      = phase;
+  _portalEngaged = false;
+
+  if (phase == WIFI_ACQ_WPS) {
+    _acqPhaseEnd = millis() + WIFI_WPS_PHASE_SECS * 1000UL;
+    debugMsgWfm("Acquisition: WPS window for " + String(WIFI_WPS_PHASE_SECS) + "s");
+    connectWithWPS();
+  } else {
+    _acqPhaseEnd = millis() + WIFI_PORTAL_PHASE_SECS * 1000UL;
+    debugMsgWfm("Acquisition: portal open for " + String(WIFI_PORTAL_PHASE_SECS) + "s");
+    openAccessPortal();
+  }
+}
+
+// ************************************************************
+// Main loop hook - run the acquisition cycle
+// ************************************************************
+void WiFiManager_::updateAcquisition() {
+  if (_acqPhase == WIFI_ACQ_OFF) {
+    return;
+  }
+
+  // Anything that gets us on air ends the cycle
+  if (WiFi.isConnected()) {
+    stopAcquisition();
+    return;
+  }
+
+  // Somebody is working through the portal - let them finish
+  if (_acqPhase == WIFI_ACQ_PORTAL && _portalEngaged) {
+    return;
+  }
+
+  // Still time left in this phase
+  if ((long)(millis() - _acqPhaseEnd) < 0) {
+    return;
+  }
+
+  // The grace period expired without a connection, or a phase ran its course.
+  // WPS first - it needs no interaction beyond a button press on the router.
+  beginAcqPhase(_acqPhase == WIFI_ACQ_WPS ? WIFI_ACQ_PORTAL : WIFI_ACQ_WPS);
 }
 
 // ************************************************************
@@ -167,7 +348,8 @@ void WiFiManager_::processScanResults() {
   int n = WiFi.scanComplete();
   if (n <= 0) {
     // 0 = nothing heard, negative = still running or the scan failed
-    debugMsgWfm(n == 0 ? "no networks found" : "scan unavailable");
+    debugMsgWfm(n == 0 ? "no networks found"
+                       : "scan did not complete (scanComplete=" + String(n) + ")");
     menuSystem.showFlashMessage(n == 0 ? "No networks found" : "Scan failed");
     lastWiFiScan = "[]";
   } else {
@@ -291,10 +473,14 @@ bool WiFiManager_::connectWithWPS() {
 void WiFiManager_::openAccessPortal() {
   // Captive portal
   if (WiFi.status() != WL_CONNECTED) {
-    startScanWiFiNetworks();
-
     debugMsgWfm("");
     debugMsgWfm("Portal mode");
+
+    // There is nothing to reconnect to while the portal is open, and a station
+    // retrying in the background stops any scan from starting. The WPS phase
+    // arms this flag, so the portal phase has to put it back.
+    doAutoReconnect = false;
+
     WiFi.disconnect();
     delay(100);
     WiFi.mode(WIFI_AP_STA);
@@ -305,9 +491,35 @@ void WiFiManager_::openAccessPortal() {
     debugMsgWfm("Soft-AP IP address: " + WiFi.softAPIP().toString());
     menuSystem.showFlashMessage(("Portal: " + WiFi.softAPIP().toString()).c_str());
     _isOpenAP = true;
+
+    // Scan once the AP is up. This used to run first, which meant the mode
+    // change and softAP() above tore down a scan that had only just begun, so
+    // the portal always opened with an empty network list.
+    startScanWiFiNetworks();
   } else {
     menuSystem.showFlashMessage(("Already on " + WiFi.SSID()).c_str());
   }
+}
+
+// ************************************************************
+// Shut the captive portal down again
+//
+// The acquisition cycle opens and closes the portal repeatedly, so the soft AP,
+// the DNS responder and the open-AP flag all have to be put back.
+// ************************************************************
+void WiFiManager_::closeAccessPortal() {
+  if (!_isOpenAP) {
+    return;
+  }
+  debugMsgWfm("Closing portal");
+
+  // Clear the flag first: manageDNSInOpenAP() runs from the main loop and must
+  // not reach a DNS server that is on its way out
+  _isOpenAP = false;
+  if (dnsServer) {
+    stopDNSD();
+  }
+  WiFi.softAPdisconnect(true);
 }
 
 // ************************************************************
@@ -348,7 +560,10 @@ void WiFiManager_::stopDNSD() {
 // Captive Portal mode
 // ************************************************************
 void WiFiManager_::manageDNSInOpenAP() {
-  if (_isOpenAP) {
+  // The AP flag is set as soon as the soft AP is asked for, but the DNS server
+  // is only created when the AP_START event lands, so the two are briefly out
+  // of step
+  if (_isOpenAP && dnsServer) {
     dnsServer->processNextRequest();
   }
 }

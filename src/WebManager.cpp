@@ -39,7 +39,7 @@ void WebManager_::begin() {
 
   // OTA web update
   server.on("/update", HTTP_GET, [](AsyncWebServerRequest *request) {
-    request->send(SPIFFS, "/web/update.html", "text/html");
+    sendSpiffsPage(request, "/web/update.html", "text/html");
   });
   server.on("/update", HTTP_POST,
     [](AsyncWebServerRequest *request) {
@@ -131,16 +131,25 @@ public:
   CaptiveRequestHandler() {}
   virtual ~CaptiveRequestHandler() {}
 
-  bool canHandle(AsyncWebServerRequest *request){
+  // Must match AsyncWebHandler::canHandle() exactly - it is declared const in
+  // the base class, so dropping the const here makes this an unrelated
+  // overload that the server never calls, and every request 404s. "override"
+  // turns that into a compile error rather than a silent captive portal.
+  bool canHandle(AsyncWebServerRequest *request) const override {
 //    debugMsgWbm("Handling URL: " + request->url());
     if (request->url().startsWith("/api/")) return false;
     if (request->url().startsWith("/utils/")) return false;
     return true;
   }
 
-  void handleRequest(AsyncWebServerRequest *request) {
+  void handleRequest(AsyncWebServerRequest *request) override {
     debugMsgWbm("Sending captive page");
-    request->send(SPIFFS, "/web/portal.html", String(), false);
+
+    // Somebody is at the portal - hold the acquisition cycle where it is so
+    // the AP does not disappear mid-typing
+    wifiManager.portalEngaged();
+
+    sendSpiffsPage(request, "/web/portal.html", "text/html");
   }
 };
 

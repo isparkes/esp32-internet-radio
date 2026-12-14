@@ -23,6 +23,7 @@ button:disabled{background:#555;cursor:default}
 <div class="card">
 <h2>Networks</h2>
 <div id="nets" class="info">Scanning...</div>
+<button id="rescan">Rescan</button>
 </div>
 
 <div class="card">
@@ -39,30 +40,43 @@ setup page then disappears - reach the radio on your own network afterwards.</di
 
 <script>
 function api(u,m,b){return fetch(u,{method:m||'GET',headers:b?{'Content-Type':'application/x-www-form-urlencoded'}:{},body:b}).then(r=>r.json())}
-// Each fetch returns the previous scan's results and starts a new scan, so
-// retry a few times while the first one completes.
-var tries=0;
-function listNets(){
-api('/api/getWiFiNetworks').then(d=>{
+// Every request for the network list also starts a fresh scan, so the reply
+// carries what the PREVIOUS scan found. Asking repeatedly on a timer restarts
+// the scan before it can finish and the list never fills, so the page asks
+// once on load and once more per Rescan press - never on a loop.
+function render(d){
   var el=document.getElementById('nets');
   if(d.connected==='true'){el.textContent='Already connected to '+d.SSID;return}
   var names=Array.isArray(d.SSIDs)?d.SSIDs:[];
-  if(!names.length){
-    if(++tries<5){el.textContent='Scanning...';setTimeout(listNets,3000);return}
-    el.textContent='No networks listed - type the name below.';return;
-  }
   el.innerHTML='';
+  if(!names.length){
+    var p=document.createElement('div');p.className='info';
+    p.textContent='No networks found yet. Press Rescan, or just type the name below.';
+    el.appendChild(p);
+    return;
+  }
   names.forEach(n=>{
     var r=document.createElement('div');r.className='net';r.textContent=n;
     r.onclick=()=>{document.getElementById('ssid').value=n;document.getElementById('pw').focus()};
     el.appendChild(r);
   });
-  var again=document.createElement('div');again.className='info';
-  again.style.cursor='pointer';again.textContent='Scan again';
-  again.onclick=()=>{tries=0;document.getElementById('nets').textContent='Scanning...';listNets()};
-  el.appendChild(again);
-}).catch(()=>{document.getElementById('nets').textContent='Scan unavailable - type the name below.'});
 }
+function listNets(){
+  return api('/api/getWiFiNetworks').then(render)
+    .catch(()=>{document.getElementById('nets').textContent='Scan unavailable - type the name below.'});
+}
+// A scan takes a few seconds. One request kicks it off, then a single delayed
+// request collects the result - a wait, not a poll.
+document.getElementById('rescan').onclick=function(){
+  var b=this;
+  b.disabled=true;b.textContent='Scanning...';
+  document.getElementById('nets').textContent='Scanning...';
+  var done=function(){b.disabled=false;b.textContent='Rescan'};
+  api('/api/getWiFiNetworks')
+    .then(()=>{setTimeout(()=>{listNets().then(done)},6000)})
+    .catch(done);
+};
+listNets();
 document.getElementById('save').onclick=function(){
   var s=document.getElementById('ssid').value, p=document.getElementById('pw').value;
   var msg=document.getElementById('msg');
