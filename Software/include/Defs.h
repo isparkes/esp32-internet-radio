@@ -1,3 +1,12 @@
+// ************************************************************
+// ESP32 Internet Radio
+//
+// Copyright (c) 2025-2026 Ian Sparkes. All rights reserved.
+// Non-commercial use with attribution - see LICENSE at the repository root.
+// Links against third-party components distributed under their own licenses,
+// some of them GPL-3.0; see clause 6 of LICENSE.
+// ************************************************************
+
 #pragma once
 
 #include "Configuration.h"
@@ -20,30 +29,50 @@
 #define WIFI_PORTAL_PHASE_SECS  120
 #define WIFI_CONNECT_GRACE_SECS 20
 
-// Onboard LED 
+// -------------------------------------------------------------------------------
+// Pin assignment. These follow the board in ../Hardware (InternetRadio.kicad_pcb),
+// net names in comments so a pin can be traced back to the schematic.
+// -------------------------------------------------------------------------------
+
+// Status LED. Driven through R8 into D5, whose cathode goes to ground, so a
+// HIGH lights it.                                                 net BUILTIN_LED
 #define LED_PIN 2
 
 // Level that lights the onboard LED. Boards that wire the LED between 3V3 and
 // the pin light it when the pin is LOW - set this to LOW on such a board.
 #define LED_ON_LEVEL HIGH
 
-// Menu system pin names (for clarity in menu code)
-#define PIN_ENC_CLK     26
-#define PIN_ENC_DT      14
-#define PIN_ENC_SW      27
-#define PIN_BTN_CONFIRM 13
-#define PIN_BTN_BACK    4
+// Menu system pins. All of these arrive on the OLED connector SV1, which carries
+// the display's I2C bus, its integrated encoder and the two buttons.
+#define PIN_ENC_CLK     25   // net ENC_A
+#define PIN_ENC_DT      33   // net ENC_B
+#define PIN_ENC_SW      26   // net ENC_BTN
+#define PIN_BTN_CONFIRM 13   // net BTN_CONF
+// GPIO 35 is input only and has no internal pull-up, so the board pulls it up
+// with R13. MenuSystem::begin() spots the pin number and skips INPUT_PULLUP.
+#define PIN_BTN_BACK    35   // net BTN_BACK
 
-// I2S Pins
-#define I2S_BCLK   33   // "BCK" 
-#define I2S_LRC    23   // "LRCK" or "WS"
-#define I2S_DOUT   25   // "DIN"
+// I2S pins to the PCM5102A (U3). Its SCK is tied to ground, so the DAC runs off
+// its internal PLL and no master clock is needed.
+#define I2S_BCLK   4    // "BCK"            net BCK
+#define I2S_LRC    19   // "LRCK" or "WS"   net LRCK
+#define I2S_DOUT   18   // "DIN"            net DIN
 
-// Internally defined - so we don't reaassign them here
-#define SDAint    21
-#define SCLint    22
-#define RX0Pin    3
-#define TX0Pin    1
+// PCM5102A soft mute. R14 pulls it to ground, so the DAC powers up muted and
+// stays silent until this pin is driven HIGH.                            net XSMT
+#define PIN_DAC_XSMT 32
+
+// Data line of the WS2812B RGB LED (D4).                              net LED_DATA
+#define PIN_RGB_LED 21
+
+// I2C to the OLED. Not the ESP32 defaults (21/22) on this board - GPIO 21 drives
+// the RGB LED - so Wire.begin() must always be given these explicitly.
+#define SDAint    14   // net SDA
+#define SCLint    27   // net SCL
+
+// UART0, brought out on the serial header SV2
+#define RX0Pin    3    // net RXD
+#define TX0Pin    1    // net TXD
 
 #define SCREEN_WIDTH 128 // OLED display width, in pixels
 #define SCREEN_HEIGHT 64 // OLED display height, in pixels

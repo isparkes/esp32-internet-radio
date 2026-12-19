@@ -74,28 +74,39 @@ request that has not fired yet.
 
 | Signal | GPIO |
 |--------|------|
-| BCLK | 33 |
-| LRC (WSEL) | 23 |
-| DOUT | 25 |
+| BCLK | 4 |
+| LRC (WSEL) | 19 |
+| DOUT | 18 |
+| XSMT (soft mute) | 32 |
 
-Connected to a PCM5102 DAC module.
+Connected to an on-board PCM5102A DAC. Its SCK pin is grounded, so the DAC
+derives its clock internally and the ESP32 sends no master clock. XSMT is pulled
+to ground by a 10k resistor, so the DAC comes up muted;
+`initializeAudioOutput()` drives GPIO 32 high to release the mute before the
+startup jingle plays.
 
 ## Display and Menu System
 
 ### Hardware
 
-- SH1106 128x64 monochrome OLED, I2C (SDA=21, SCL=22)
+- SH1106 128x64 monochrome OLED, I2C (SDA=14, SCL=27 - not the ESP32 defaults,
+  so `Wire.begin()` is always called with the pins)
 - Adafruit SH110X + GFX libraries
 
 ### Input
 
 | Control | GPIO | Function |
 |---------|------|----------|
-| Encoder CLK | 26 | Scroll/adjust values |
-| Encoder DT | 14 | Direction sense |
-| Encoder SW | 27 | Click to select |
+| Encoder CLK | 25 | Scroll/adjust values |
+| Encoder DT | 33 | Direction sense |
+| Encoder SW | 26 | Click to select |
 | Confirm | 13 | Play/confirm action |
-| Back | 4 | Navigate back |
+| Back | 35 | Navigate back |
+
+The encoder, the buttons and the display's I2C bus all arrive on one connector
+(SV1). GPIO 35 is input only and has no internal pull-up, so the back button is
+pulled up by a resistor on the board; `MenuSystem::begin()` checks for a pin
+number of 34 or above and configures it as plain `INPUT`.
 
 ### Menu Hierarchy
 
@@ -176,6 +187,31 @@ services it, so the LED still works if the task could not be created.
 
 `LED_ON_LEVEL` in `Defs.h` sets which logic level lights the LED; boards that wire
 the LED between 3V3 and the pin need it set to `LOW`.
+
+### RGB LED
+
+A single WS2812B (D4, data on GPIO 21) shows the transport in use at a glance:
+
+| State | Colour |
+|-------|--------|
+| Stopped | Red |
+| Playing an http stream | Green |
+| Playing an https stream | Blue |
+
+Reconnecting after a dropped stream shows red: nothing is coming out of the
+DAC, so it is not distinguished from stopped. The flashing status LED above is
+what tells the two apart.
+
+`RgbLedManager.cpp` drives it with the core's `neopixelWrite()`, which clocks
+the 24 bits out over the RMT peripheral — no extra library. The call blocks for
+roughly 30 us, so the LED is only written when the colour changes rather than
+on every pass of the main loop. `RGB_LED_LEVEL` in `RgbLedManager.h` sets the
+brightness of the lit channel; it is deliberately low, as a WS2812B at full
+scale is far brighter than an indicator needs to be.
+
+Which colour to show is decided from `isPlaying()` and `isSecureStream()`. The
+latter is latched when the stream source is created rather than re-derived from
+the URL, so the main loop does no string work on every pass.
 
 ## WiFi Management
 
@@ -398,3 +434,14 @@ falls back to running inline from `audioOncePerLoop()`.
 - Web page polling (auto-refresh) causes audio breakup due to WiFi bandwidth contention; web pages use one-time data fetch only
 - The dual OTA partition layout caps the app image at 1536 KB, which is most of the reason flash sits around 85% full with `DEBUG` enabled
 - ArduinoJson v5 (not v6/v7) due to existing codebase patterns
+
+---
+
+## License
+
+Copyright (c) 2025-2026 Ian Sparkes. All rights reserved.
+
+The firmware and the hardware design are covered by a single
+Attribution-NonCommercial license — see [`LICENSE`](../LICENSE) at the repository root.
+Third-party components keep their own licenses, some of them GPL-3.0; see clause 6
+there.

@@ -425,3 +425,14 @@ shows the networks. A reload does the same thing. Remember that the radio is
 
 **An info page disappears before you can read it**
 Hold the Back button down instead of pressing it (§5).
+
+---
+
+## License
+
+Copyright (c) 2025-2026 Ian Sparkes. All rights reserved.
+
+The firmware and the hardware design are covered by a single
+Attribution-NonCommercial license — see [`LICENSE`](../LICENSE) at the repository root.
+Third-party components keep their own licenses, some of them GPL-3.0; see clause 6
+there.

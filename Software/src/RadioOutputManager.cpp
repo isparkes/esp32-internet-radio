@@ -1,3 +1,12 @@
+// ************************************************************
+// ESP32 Internet Radio
+//
+// Copyright (c) 2025-2026 Ian Sparkes. All rights reserved.
+// Non-commercial use with attribution - see LICENSE at the repository root.
+// Links against third-party components distributed under their own licenses,
+// some of them GPL-3.0; see clause 6 of LICENSE.
+// ************************************************************
+
 #include "RadioOutputManager.h"
 #include <SPIFFS.h>
 #include <AudioFileSourceFS.h>
@@ -37,6 +46,12 @@ void RadioOutputManager_::playStartupJingle() {
 // ************************************************************
 void RadioOutputManager_::initializeAudioOutput() {
   debugManagerLink("RadioOutputManager: Initializing audio output");
+
+  // Release the PCM5102A's soft mute. R14 holds XSMT at ground, so the DAC comes
+  // up muted and outputs nothing until this is taken high. Done before the
+  // startup jingle, which is the first thing played.
+  pinMode(PIN_DAC_XSMT, OUTPUT);
+  digitalWrite(PIN_DAC_XSMT, HIGH);
 
   // Restore the saved station, falling back to the first entry if the saved
   // index no longer exists (the list may have been edited since the save)
@@ -100,7 +115,8 @@ void RadioOutputManager_::StartPlaying() {
   // Clean up any leftover objects
   StopPlaying();
 
-  if (_url.startsWith("https://")) {
+  _secure = _url.startsWith("https://");
+  if (_secure) {
     file = new AudioFileSourceICYStreamSecure(_url.c_str());
   } else {
     file = new AudioFileSourceICYStream(_url.c_str());

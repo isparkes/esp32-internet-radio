@@ -7,6 +7,12 @@
 	(title_block
 		(title "ESP Internet Radio")
 		(date "2026-11-30")
+		(company "Ian Sparkes")
+		(comment 1 "Copyright (c) 2025-2026 Ian Sparkes. All rights reserved.")
+		(comment 2 "Non-commercial use with attribution. See LICENSE at the root")
+		(comment 3 "of the project repository for the full terms.")
+		(comment 4 "Provided as is, with no warranty and no claim of conformity")
+		(comment 5 "with any safety, EMC or radio standard. Build at your own risk.")
 	)
 	(lib_symbols
 		(symbol "Audio:PCM5102A"

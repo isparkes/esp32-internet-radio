@@ -1,3 +1,12 @@
+// ************************************************************
+// ESP32 Internet Radio
+//
+// Copyright (c) 2025-2026 Ian Sparkes. All rights reserved.
+// Non-commercial use with attribution - see LICENSE at the repository root.
+// Links against third-party components distributed under their own licenses,
+// some of them GPL-3.0; see clause 6 of LICENSE.
+// ************************************************************
+
 #include <WiFi.h>
 #include <SPI.h>
 #include <Wire.h>
@@ -16,6 +25,9 @@ void setup() {
 
   // First thing up: the status LED, flashing rapidly to show the board is alive
   startLed();
+
+  // The RGB LED starts red - nothing is playing yet
+  startRgbLed();
 
   #ifdef FEATURE_MENU
   menuSystem.showSplash(SDAint, SCLint);
@@ -209,6 +221,16 @@ void performOncePerLoopProcessing() {
     setLedFlashType(LED_MODE_OFF);
   }
   ledOncePerLoop();
+
+  // -------------------------------------------------------------------------------
+
+  // RGB LED: green while playing an http stream, blue for https, red otherwise.
+  // Reconnecting counts as stopped here - no audio is coming out.
+  if (radioOutputManager.isPlaying()) {
+    setRgbLedMode(radioOutputManager.isSecureStream() ? RGB_MODE_HTTPS : RGB_MODE_HTTP);
+  } else {
+    setRgbLedMode(RGB_MODE_STOPPED);
+  }
 
   // -------------------------------------------------------------------------------
 

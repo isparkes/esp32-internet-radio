@@ -1,4 +1,13 @@
 // ************************************************************
+// ESP32 Internet Radio
+//
+// Copyright (c) 2025-2026 Ian Sparkes. All rights reserved.
+// Non-commercial use with attribution - see LICENSE at the repository root.
+// Links against third-party components distributed under their own licenses,
+// some of them GPL-3.0; see clause 6 of LICENSE.
+// ************************************************************
+
+// ************************************************************
 // AudioOutputI2S with a stereo balance (pan) control
 //
 // The PCM5102 has no control registers on this wiring, so balance has to be

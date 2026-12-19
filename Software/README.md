@@ -13,24 +13,29 @@ An ESP32-based internet radio with an OLED menu system and web interface. The ra
 - **ESP32-WROOM** (4MB flash) — works without PSRAM too
 - **PCM5102 I2S DAC** — stereo audio output
 - **SH1106 1.3" OLED** — 128x64 I2C display with integrated rotary encoder
+- **WS2812B RGB LED** — red stopped, green playing http, blue playing https
 - **Rotary encoder** — volume control and menu navigation
 - **Confirm/Back buttons** — menu interaction
 
 ### Pin Assignment
 
-| Function | GPIO |
-|----------|------|
-| I2S BCLK/BCK | 33 |
-| I2S LRC/LCK | 23 |
-| I2S DOUT/DIN | 25 |
-| I2C SDA | 21 |
-| I2C SCL | 22 |
-| Encoder CLK | 26 |
-| Encoder DT | 14 |
-| Encoder SW | 27 |
-| Confirm Button | 13 |
-| Back Button | 4 |
-| Status LED | 2 |
+As wired on the board in [../Hardware](../Hardware).
+
+| Function | GPIO | Net |
+|----------|------|-----|
+| I2S BCLK/BCK | 4 | BCK |
+| I2S LRC/LCK | 19 | LRCK |
+| I2S DOUT/DIN | 18 | DIN |
+| DAC soft mute (XSMT) | 32 | XSMT |
+| I2C SDA | 14 | SDA |
+| I2C SCL | 27 | SCL |
+| Encoder CLK | 25 | ENC_A |
+| Encoder DT | 33 | ENC_B |
+| Encoder SW | 26 | ENC_BTN |
+| Confirm Button | 13 | BTN_CONF |
+| Back Button | 35 | BTN_BACK |
+| Status LED | 2 | BUILTIN_LED |
+| RGB LED data | 21 | LED_DATA |
 
 ## Features
 
@@ -118,7 +123,15 @@ values used on a factory reset or for a config file written before the setting e
 
 ## License
 
-This project is licensed under a strict Attribution-NonCommercial license — see
-[`LICENSE`](LICENSE) for the full text. In short: attribution to Ian Sparkes is required, and
-commercial use is not permitted without a separate written license. The third-party libraries
-listed above remain under their own licenses.
+The firmware and the hardware design are both covered by a single strict
+Attribution-NonCommercial license — see [`LICENSE`](../LICENSE) at the repository root for the
+full text. In short: attribution to Ian Sparkes is required, commercial use is not permitted
+without a separate written license, and that applies as much to selling boards built from the
+design in [`../Hardware`](../Hardware) as to selling the firmware. The hardware carries no
+warranty and has not been tested against any safety, EMC or radio standard.
+
+The third-party libraries listed above remain under their own licenses. Note in particular
+that ESP8266Audio is GPL-3.0, as is `lib/AudioFileSourceICYStreamSecure/`, which is derived
+from it; the non-commercial restriction does not apply to those components, and anyone
+distributing a compiled firmware image has to satisfy the GPL as well. See clause 6 of the
+license.

@@ -1,3 +1,12 @@
+// ************************************************************
+// ESP32 Internet Radio
+//
+// Copyright (c) 2025-2026 Ian Sparkes. All rights reserved.
+// Non-commercial use with attribution - see LICENSE at the repository root.
+// Links against third-party components distributed under their own licenses,
+// some of them GPL-3.0; see clause 6 of LICENSE.
+// ************************************************************
+
 #pragma once
 
 #include <Arduino.h>
@@ -15,6 +24,7 @@
 #include <Wire.h>
 #include "SpiffsStorage.h"
 #include "TimerManager.h"
+#include "RgbLedManager.h"
 #include "Globals.h"
 #include "DebugManager.h"
 #include <esp_task_wdt.h>

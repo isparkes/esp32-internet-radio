@@ -1,3 +1,12 @@
+// ************************************************************
+// ESP32 Internet Radio
+//
+// Copyright (c) 2025-2026 Ian Sparkes. All rights reserved.
+// Non-commercial use with attribution - see LICENSE at the repository root.
+// Links against third-party components distributed under their own licenses,
+// some of them GPL-3.0; see clause 6 of LICENSE.
+// ************************************************************
+
 #pragma once
 
 #include <Arduino.h>
@@ -43,6 +52,11 @@ class RadioOutputManager_ {
       void audioOncePerLoop();
       bool isPlaying() { return playing; }
       bool isReconnecting() { return reconnecting; }
+
+      // Whether the stream now open is a TLS one. Latched when the source is
+      // created rather than derived from the URL on demand, so callers in the
+      // main loop don't pay for a String compare on every pass.
+      bool isSecureStream() const { return _secure; }
       bool isMuted() { return (_fgain == 0.0f); }
       bool togglePlay() {
         if (playing) {
@@ -87,6 +101,7 @@ class RadioOutputManager_ {
       float _fgain = DEFAULT_GAIN;
       int _balance = DEFAULT_AUDIO_BALANCE;
       String _url = "";
+      bool _secure = false;
       String _stationName = "";
       int _stationIdx = DEFAULT_STATION;
       char _songTitle[64] = "";
