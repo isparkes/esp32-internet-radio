@@ -4,6 +4,13 @@ KiCad 10 design for the dedicated Internet Radio board. Everything except the
 display, the rotary encoder and the two front-panel buttons is on one PCB; those
 four parts live on a loom so they can be mounted in an enclosure.
 
+> This board is **optional**. The same firmware runs on an ESP32 DevKit wired
+> to a PCM5102A breakout and a combined OLED/encoder panel — see
+> [Two ways to build it](../README.md#two-ways-to-build-it). The board exists
+> to make that arrangement tidy and to give the DAC its own supply rails; it is
+> deliberately a superset of the module build, and its SV1 header matches the
+> OLED/encoder panel pin for pin.
+
 | | |
 |---|---|
 | **Schematic** | `InternetRadio.kicad_sch` (single sheet, A3) |

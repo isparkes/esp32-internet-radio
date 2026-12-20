@@ -62,12 +62,22 @@ directly.
 
 ## 2. What you need
 
+There are two ways to build the radio, and the firmware is the same for both:
+
+- **From off-the-shelf modules** — an ESP32 DevKit, a PCM5102A breakout and a
+  combined OLED/encoder panel, plus one resistor. No custom PCB, no fine-pitch
+  soldering. The modules and their wiring are documented in
+  [README.md](README.md#two-ways-to-build-it); the rest of this manual applies
+  unchanged once it is wired.
+- **On the dedicated PCB** — tidier, with separate supply rails for the audio.
+  That is the build the rest of this section describes.
+
 ### 2.1 The radio itself
 
 | Item | Notes |
 |------|-------|
 | The assembled board | See [Hardware/README.md](Hardware/README.md) for the bill of materials and assembly |
-| OLED display | 128 × 64, I2C. A 1.3" SH1106 panel is what the stock firmware is built for; 0.96" and 2.42" SSD1306 panels work with a one-line change in `Software/platformio.ini` |
+| OLED display | 128 × 64, I2C. A 1.3" SH1106 panel is what the stock firmware is built for; 0.96" and 2.42" SSD1306 panels work with a one-line change in `Software/platformio.ini`. The combined OLED/encoder/button panel shown in [README.md](README.md#the-modules) matches the SV1 header pin for pin and covers the next three rows of this table on its own |
 | Rotary encoder | Incremental, with a push switch |
 | 2 push buttons | Confirm and Back |
 | A short loom | Nine wires from the board's SV1 header out to the panel parts |
@@ -101,7 +111,9 @@ adapter will damage the ESP32 module.
 
 ## 3. Connecting it up
 
-Four connections, all 2.54 mm pin headers.
+Four connections, all 2.54 mm pin headers. (Building from modules instead? The
+wiring is in [README.md](README.md#wiring) — then pick this manual up again at
+[§4](#4-first-power-on).)
 
 ### Power — J3
 
