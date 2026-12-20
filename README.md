@@ -7,8 +7,8 @@ interface for station management and diagnostics.
 
 This repository holds the whole project: the KiCad hardware design for a
 dedicated board, and the PlatformIO firmware that runs on it. **It can also be
-built entirely from off-the-shelf modules, with no custom PCB and one
-resistor** — see [Two ways to build it](#two-ways-to-build-it).
+built entirely from off-the-shelf modules, with no custom PCB and a handful of
+resistors** — see [Two ways to build it](#two-ways-to-build-it).
 
 ```
 InternetRadio/
@@ -68,7 +68,7 @@ board was designed around these modules rather than the other way round.
 
 | | Modules | Dedicated PCB |
 |---|---|---|
-| Parts | 3 modules and one resistor; no soldering beyond the headers | 72 placements, 0.65 mm pitch TSSOP |
+| Parts | 3 modules, 5 resistors, and 5 solder jumpers on the DAC | 72 placements, 0.65 mm pitch TSSOP |
 | Audio quality | Good; everything shares one 3.3 V rail | Better; separate analog, digital and controller rails |
 | Flashing | USB-C, plug in and go | 3.3 V USB-serial adapter, manual BOOT/EN for the first flash |
 | Best for | Trying it out, or a one-off | A tidy build in a case |
@@ -102,20 +102,60 @@ stream buffer instead of 32 KB.
 
 **GY-PCM5102A DAC breakout** (the purple one). Carries the PCM5102A, its
 decoupling and charge-pump capacitors, a 3.5 mm line-out jack and `L`/`G`/`R`
-pads. Header pins are `VIN`, `GND`, `LCK`, `DIN`, `BCK`, `SCK`; the four pads
-numbered 1–4 along the edge are the FLT, DEMP, XSMT and FMT mode jumpers.
+pads. Header pins are `VIN`, `GND`, `LCK`, `DIN`, `BCK`, `SCK`, and the four
+holes numbered 1–4 below them are the FLT, DEMP, XSMT and FMT mode pins.
 
-> **The one thing you must do to this module: tie `SCK` to `GND`.** The
-> firmware sends no master clock, so the DAC has to be told to derive its own
-> from BCK. Leave SCK floating and you get silence. This is the same decision
-> the dedicated board makes by grounding pin 12 of the chip.
+**This module will not work as it comes out of the bag.** It ships with every
+jumper open, and five of them have to be set before it makes a sound — one on
+the front, four on the back. This is the single most common reason a
+module-built radio is silent.
 
-Leave the four mode jumpers at their factory setting — that gives normal
-latency, de-emphasis off and I2S format, which is what the firmware expects.
-XSMT (soft mute) is one of those jumpers rather than a header pin, so GPIO32
-has nothing to connect to in this build; leave it unconnected, as the firmware
-driving an unconnected pin high does no harm. If a module arrives silent
-despite correct I2S wiring, that jumper is the first thing to check.
+#### Front: bridge the SCK jumper
+
+Beside the `SCK` label, between it and the board edge, is a small two-pad
+solder jumper. **Bridge it with a blob of solder.** That ties SCK to ground,
+which tells the DAC to derive its own clock from BCK instead of waiting for a
+master clock the firmware never sends. Leave it open and you get silence.
+
+This is the same decision the dedicated board makes by grounding pin 12 of the
+chip. Running a wire from the `SCK` header pin to `GND` does the same job if
+you would rather not solder the jumper.
+
+#### Back: set the four mode jumpers
+
+<table>
+<tr>
+<td width="46%"><img src="images/PCM5102Back.png" width="100%"></td>
+<td>
+
+Four three-pad jumpers, `H1 L` to `H4 L`, each selecting **H** (3.3 V) or
+**L** (ground) for one mode pin. They are **not** set at the factory — all four
+arrive bare, and an unset mode pin floats.
+
+| Jumper | Pin | Set to | Gives |
+|--------|-----|--------|-------|
+| 1 | FLT | **L** | Normal latency filter |
+| 2 | DEMP | **L** | De-emphasis off |
+| 3 | XSMT | **H** | **Un-muted** |
+| 4 | FMT | **L** | I2S format |
+
+Three to L, one to H. The photo shows exactly this: on jumpers 1, 2 and 4 the
+solder sits on the `L` side, and on jumper 3 it sits on the `H` side.
+
+</td>
+</tr>
+</table>
+
+**Jumper 3 is the one to get right.** XSMT is the soft mute, and the DAC is
+muted unless it is held high. On the dedicated board that pin is driven by
+GPIO32, which the firmware raises after boot; in the module build GPIO32 has
+nowhere to go, so XSMT is strapped permanently high instead and GPIO32 is left
+unconnected. A module that is wired correctly but silent almost always has
+jumper 3 missing or on `L`.
+
+> If you want the firmware's soft mute to work on a module build, leave jumper
+> 3 open and run a wire from hole 3 to GPIO32 instead. It is not necessary —
+> all it buys you is a slightly quieter power-up.
 
 **OLED + rotary encoder + buttons panel.** This 9-pin module is the whole front
 panel in one part: a 128 × 64 I2C OLED, a rotary encoder with a push switch,
@@ -145,7 +185,7 @@ Everything below is a direct pin-to-pin connection.
 | GPIO18 | `DIN` | I2S data |
 | 3V3 | `VIN` | |
 | GND | `GND` | |
-| GND | `SCK` | **Required** — see above |
+| GND | `SCK` | Only if you did not bridge the front-side SCK jumper — see above |
 
 **Front panel — OLED + encoder module**
 
@@ -157,14 +197,9 @@ Everything below is a direct pin-to-pin connection.
 | GPIO26 | 4 | `PSH` — encoder push |
 | GPIO25 | 5 | `TRA` — encoder A |
 | GPIO33 | 6 | `TRB` — encoder B |
-| GPIO35 | 7 | `BAK` — Back |
+| GPIO35 | 7 | `BAK` — Back. **Needs a pull-up**, see below |
 | GND | 8 | `GND` |
 | 3V3 | 9 | `VCC` |
-
-> **The one discrete component you still need: a 10 kΩ resistor from GPIO35 to
-> 3V3.** GPIO35 is input-only and has no internal pull-up, so without it the
-> Back button either does nothing or triggers at random. This is `R13` on the
-> dedicated board.
 
 **Optional**
 
@@ -172,6 +207,75 @@ Everything below is a direct pin-to-pin connection.
 |--------|----|------|
 | GPIO2 | — | Status LED; already on the DevKit, nothing to wire |
 | GPIO21 | WS2812B `DIN` | RGB transport indicator. Omit it and the firmware simply drives a pin nothing is listening to |
+
+### External components
+
+The modules do not cover quite everything. Five resistors turn them into the
+equivalent of the dedicated board: one pull-up, and a voltage divider on each
+audio channel.
+
+#### Pull-up on the Back button — required
+
+```
+            3V3
+             |
+            [ ] 10k
+             |
+  GPIO35 ----+---- module pin 7 (BAK) ----[ Back button ]---- GND
+```
+
+**One 10 kΩ resistor from GPIO35 to 3V3.** GPIO35 is one of the ESP32's
+input-only pins (GPIO34–39) and, unlike the general-purpose pins, it has no
+internal pull-up to enable — so without this resistor the input floats and the
+Back button either does nothing or fires at random as you touch the wiring.
+This is `R13` on the dedicated board, and the firmware already knows about it:
+`MenuSystem::begin()` configures any pin numbered 34 or above as a plain
+`INPUT` rather than `INPUT_PULLUP`.
+
+**No other pull-ups are needed.** Confirm (GPIO13) and the encoder's switch and
+phases (GPIO26, 25, 33) are all ordinary pins, and the firmware enables their
+internal pull-ups; the I2C bus is pulled up on the OLED panel itself.
+
+#### Voltage dividers on the audio output — strongly recommended
+
+The PCM5102A puts out about **2.1 Vrms** at full scale, which is far hotter
+than a consumer line input expects. The dedicated board attenuates it before
+it reaches the connector; on a module build you add the same divider
+externally, one per channel:
+
+```
+  DAC L out ----[ 1k8 ]----+---- line out L
+                           |
+                         [ 560 ]
+                           |
+                          GND          (and the same again for R)
+```
+
+| Component | Value | Per |
+|-----------|-------|-----|
+| Series | 1.8 kΩ | Each channel |
+| Shunt to ground | 560 Ω | Each channel |
+
+That divides by 560 / (1800 + 560) ≈ 0.24, about **−12.5 dB**, bringing full
+scale down to roughly **0.5 Vrms** with a source impedance of about 450 Ω —
+identical to `R9`/`R12` and `R10`/`R11` on the dedicated board. Any pair in the
+same ratio works; 2.2 kΩ and 680 Ω is the obvious alternative.
+
+Take the signal from the module's `L` and `R` pads rather than the 3.5 mm jack,
+keep the ground of the divider common with the module's `G` pads, and run the
+tap out to your amplifier or socket.
+
+**Why it matters, by what you are driving:**
+
+| Driving | Without the divider |
+|---------|--------------------|
+| TDA7379 amplifier | Clips badly. Its gain is fixed and high, and 2.1 Vrms into it will be distorted long before the radio's volume control reaches the top of its range |
+| Active speakers / hi-fi line input | Usable, but hot: you will be working in the bottom few steps of both volume controls, and the top of the radio's range will be unpleasant |
+| Headphones direct | Do not. The PCM5102A is not a headphone driver, with or without the divider |
+
+The dedicated board also puts a 470 Ω / 2.2 nF reconstruction filter ahead of
+the divider. The breakout has its own output network, so there is nothing to
+add there — the divider is about level, not filtering.
 
 ### Power, and driving real speakers
 

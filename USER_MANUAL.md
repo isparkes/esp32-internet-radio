@@ -65,8 +65,9 @@ directly.
 There are two ways to build the radio, and the firmware is the same for both:
 
 - **From off-the-shelf modules** — an ESP32 DevKit, a PCM5102A breakout and a
-  combined OLED/encoder panel, plus one resistor. No custom PCB, no fine-pitch
-  soldering. The modules and their wiring are documented in
+  combined OLED/encoder panel, plus five resistors and a few solder jumpers on
+  the DAC. No custom PCB, no fine-pitch soldering. The modules, their jumper
+  settings and their wiring are documented in
   [README.md](README.md#two-ways-to-build-it); the rest of this manual applies
   unchanged once it is wired.
 - **On the dedicated PCB** — tidier, with separate supply rails for the audio.
