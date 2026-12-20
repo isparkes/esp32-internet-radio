@@ -44,7 +44,7 @@ limited to 1536 KB as a result.
 3. `AudioGeneratorMP3` decodes the MP3 stream
 4. `AudioOutputI2SBalance` (an `AudioOutputI2S` subclass) applies the stereo balance and sends PCM samples to the I2S peripheral
 
-The MP3 decode loop runs on a dedicated FreeRTOS task pinned to **core 0** at priority 3 with a 4096-byte stack. This isolates audio from display/WiFi processing on core 1.
+The MP3 decode loop runs on a dedicated FreeRTOS task pinned to **core 1** at priority 3 with a 4096-byte stack. It outranks the main loop, so display, WiFi and web-server work cannot interrupt the decoder.
 
 ### Volume Control
 
@@ -415,7 +415,7 @@ falls back to running inline from `audioOncePerLoop()`.
 
 | Define | Values | Description |
 |--------|--------|-------------|
-| `OLED_SH1106` | `OLED_SH1106` / `OLED_SSD1306` | OLED controller type |
+| `MENU_DISPLAY_SH1106` | `MENU_DISPLAY_SH1106` / `MENU_DISPLAY_SSD1306` | OLED controller type — set in `platformio.ini`, not here |
 | `DEBUG` | `DEBUG` / `DEBUG_OFF` | Enable serial debug logging (currently `DEBUG`; costs ~34 KB of flash) |
 | `FEATURE_MENU` | defined or not | Enable OLED menu system |
 | `MAX_GAIN` | float (default 1.2) | Audio gain ceiling |
@@ -443,5 +443,5 @@ Copyright (c) 2025-2026 Ian Sparkes. All rights reserved.
 
 The firmware and the hardware design are covered by a single
 Attribution-NonCommercial license — see [`LICENSE`](../LICENSE) at the repository root.
-Third-party components keep their own licenses, some of them GPL-3.0; see clause 6
-there.
+Third-party components keep their own licenses, some of them GPL-3.0 or LGPL; see
+clause 6 there.

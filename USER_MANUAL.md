@@ -2,33 +2,49 @@
 
 **Firmware version:** INR-ESP32 1.0.1.0
 
+This manual covers the radio as a whole: putting the hardware together,
+connecting it, and then living with it day to day. If you only want to operate
+a radio someone else has built, start at [§4](#4-first-power-on).
+
 ---
 
 ## Contents
 
+**Building and connecting**
+
 1. [Overview](#1-overview)
-2. [First-time setup](#2-first-time-setup)
-3. [Physical controls](#3-physical-controls)
-4. [The status screen](#4-the-status-screen)
-5. [Info pages](#5-info-pages)
-6. [The menu](#6-the-menu)
-7. [Playing stations](#7-playing-stations)
-8. [Volume and balance](#8-volume-and-balance)
-9. [Web interface](#9-web-interface)
-10. [Managing stations](#10-managing-stations)
-11. [Saving settings](#11-saving-settings)
-12. [Display blanking](#12-display-blanking)
-13. [Status LED](#13-status-led)
-14. [Firmware updates](#14-firmware-updates)
-15. [Factory reset](#15-factory-reset)
-16. [Troubleshooting](#16-troubleshooting)
+2. [What you need](#2-what-you-need)
+3. [Connecting it up](#3-connecting-it-up)
+4. [First power-on](#4-first-power-on)
+5. [Connecting to WiFi](#5-connecting-to-wifi)
+
+**Using it**
+
+6. [Physical controls](#6-physical-controls)
+7. [The status screen](#7-the-status-screen)
+8. [Info pages](#8-info-pages)
+9. [The menu](#9-the-menu)
+10. [Playing stations](#10-playing-stations)
+11. [Volume and balance](#11-volume-and-balance)
+12. [Web interface](#12-web-interface)
+13. [Managing stations](#13-managing-stations)
+14. [Saving settings](#14-saving-settings)
+15. [Display blanking](#15-display-blanking)
+16. [The indicator lights](#16-the-indicator-lights)
+
+**Maintenance**
+
+17. [Firmware updates](#17-firmware-updates)
+18. [Factory reset](#18-factory-reset)
+19. [Troubleshooting](#19-troubleshooting)
+20. [Specifications](#20-specifications)
 
 ---
 
 ## 1. Overview
 
 The radio streams internet radio stations over WiFi and plays them through a
-PCM5102 I2S DAC. A 128x64 OLED display with a rotary encoder and two buttons
+PCM5102A I2S DAC. A 128x64 OLED display with a rotary encoder and two buttons
 gives local control; a web interface served by the radio itself does the same
 job from a phone or computer, and is the easier place to manage the station
 list.
@@ -36,26 +52,137 @@ list.
 Everything — stations, WiFi credentials, volume, balance and the rest — is held
 on the radio itself. No account, app or cloud service is involved.
 
+Physically it is one circuit board, 70.5 × 56 mm, plus a small loom to the
+display, encoder and buttons so those can be mounted on an enclosure front
+panel. The board produces a **line-level audio output**, so it needs an
+amplifier or active speakers; it will not drive headphones or a passive speaker
+directly.
+
 ---
 
-## 2. First-time setup
+## 2. What you need
 
-### 2.1 Powering on
+### 2.1 The radio itself
+
+| Item | Notes |
+|------|-------|
+| The assembled board | See [Hardware/README.md](Hardware/README.md) for the bill of materials and assembly |
+| OLED display | 128 × 64, I2C. A 1.3" SH1106 panel is what the stock firmware is built for; 0.96" and 2.42" SSD1306 panels work with a one-line change in `Software/platformio.ini` |
+| Rotary encoder | Incremental, with a push switch |
+| 2 push buttons | Confirm and Back |
+| A short loom | Nine wires from the board's SV1 header out to the panel parts |
+
+### 2.2 Power
+
+Either of:
+
+- **12 V DC**, 500 mA or better, into pin 2 of the power header. The board's
+  own converter makes the 5 V. This input is protected against reverse
+  polarity.
+- **Regulated 5 V DC**, 500 mA or better, into pin 1 of the same header,
+  bypassing that converter. This is the easy route if you have a USB supply and
+  a cable to sacrifice. **There is no reverse-polarity protection on this
+  input** — check it twice before switching on.
+
+Never connect both at once.
+
+### 2.3 Audio
+
+Active (powered) speakers, or an amplifier with a line input. The radio puts
+out roughly 0.5 Vrms per channel — ordinary line level — on a 3-pin header.
+
+### 2.4 For the first flash only
+
+A **3.3 V** USB-to-serial adapter. The board has no USB socket; it is designed
+to be programmed once over serial and updated over WiFi thereafter. A 5 V
+adapter will damage the ESP32 module.
+
+---
+
+## 3. Connecting it up
+
+Four connections, all 2.54 mm pin headers.
+
+### Power — J3
+
+| Pin | Connect |
+|-----|---------|
+| 1 | +5 V, *if* you are feeding regulated 5 V |
+| 2 | +12 V, *if* you are feeding 12 V |
+| 3 | Ground (either way) |
+
+### Audio — J2
+
+| Pin | Connect |
+|-----|---------|
+| 1 | Left channel |
+| 2 | Right channel |
+| 3 | Ground / screen |
+
+A 3.5 mm socket wired tip = pin 1, ring = pin 2, sleeve = pin 3 gives you a
+standard line out.
+
+### Display, encoder and buttons — SV1
+
+All nine front-panel wires are on this one header.
+
+| Pin | Connect to |
+|-----|------------|
+| 1 | Confirm button — other side of the button to pin 8 |
+| 2 | OLED SDA |
+| 3 | OLED SCL |
+| 4 | Encoder push switch — other side to pin 8 |
+| 5 | Encoder A (often labelled CLK) |
+| 6 | Encoder B (often labelled DT) |
+| 7 | Back button — other side of the button to pin 8 |
+| 8 | Ground: OLED GND, the encoder's common pin, and one side of both buttons |
+| 9 | 3.3 V: OLED VCC, and the encoder's VCC if the module you have wants one |
+
+Every switch pulls its pin down to ground; nothing needs a resistor fitted
+outside the board.
+
+### Serial — SV2
+
+Only needed for the very first flash. Connect your 3.3 V adapter's GND to pin
+1, its **TX** to pin 3 and its **RX** to pin 4. Leave pin 2 alone — that is the
+board's own 3.3 V, not an input.
+
+### Enclosure note
+
+The ESP32's antenna is the zig-zag track along one edge of the module. Keep
+metal away from it, and do not mount the board inside a metal box unless you
+are prepared for a much shorter range.
+
+---
+
+## 4. First power-on
 
 Connect power. The status LED flashes rapidly while the radio boots, a splash
 screen appears on the display, and a short startup jingle plays through the
 speakers — if you hear the jingle, the audio path is working end to end.
 
-The display then settles on the status screen (§4) — or, if it has no network
-to join, on the WiFi hunt described in §2.2.
+The display then settles on the status screen ([§7](#7-the-status-screen)) —
+or, if it has no network to join, on the WiFi hunt described in
+[§5.1](#51-it-looks-for-a-network-by-itself).
 
-### 2.2 Connecting to WiFi
+If this is a freshly assembled board that has never been programmed, nothing
+will happen at all: it needs its firmware and its filesystem image first. That
+procedure is in [Hardware/README.md §8](Hardware/README.md#8-bring-up-and-first-flash).
+
+---
+
+## 5. Connecting to WiFi
+
+The radio is **2.4 GHz only**. That is a limitation of the ESP32's radio; a
+5 GHz network will never appear in any of the lists below.
+
+### 5.1 It looks for a network by itself
 
 Out of the box the radio has no WiFi credentials, and a radio with no network
-has nothing to play, so it goes looking for one by itself. If it cannot get
-online within about twenty seconds of starting up — at first switch-on, or on
-any later boot where the stored network is not there — it puts the status screen
-aside and alternates between two methods until one of them works:
+has nothing to play, so it goes looking for one. If it cannot get online within
+about twenty seconds of starting up — at first switch-on, or on any later boot
+where the stored network is not there — it puts the status screen aside and
+alternates between two methods until one of them works:
 
 - **Waiting for WPS**, for about a minute. The display asks you to press the
   WPS button on your router. Press it and the radio joins without you typing
@@ -77,9 +204,11 @@ If the list is empty or your network is missing, press **Rescan** and give it a
 few seconds. The page shows the result of the *previous* scan, so a second press
 — or a reload — is sometimes what makes a network appear.
 
-You can also start any of these yourself from the menu, under **WiFi** (§6),
-which is how to move the radio to a different network while it is still happily
-connected to the old one.
+### 5.2 Starting a method yourself
+
+You can also start any of these from the menu, under **WiFi**
+([§9](#9-the-menu)), which is how to move the radio to a different network
+while it is still happily connected to the old one.
 
 **Captive portal (works with any router)**
 
@@ -106,36 +235,37 @@ connected to the old one.
 **Typing them in**
 
 Menu → **WiFi** → **Enter SSID** and **Enter Password** use the on-screen
-string editor (§6.3). Slow, but it needs nothing else to hand. **Scan WiFi**
-saves half the typing: it lists the networks in range under *-- Scanned
-Networks --*, and picking one fills the SSID in for you, leaving only the
-password to type. When both are entered, choose **Reconnect Prev** to connect.
+string editor ([§9.3](#93-text-settings)). Slow, but it needs nothing else to
+hand. **Scan WiFi** saves half the typing: it lists the networks in range under
+*-- Scanned Networks --*, and picking one fills the SSID in for you, leaving
+only the password to type. When both are entered, choose **Reconnect Prev** to
+connect.
 
 Once connected, the radio registers itself on the network as
 `ESP32-xxxxxx.local`, and remembers the credentials for next time.
 
-### 2.3 Check it worked
+### 5.3 Check it worked
 
 Press the **Back** button on the status screen: the first info page shows the
-radio's IP address (§5). If it shows one, you are online.
+radio's IP address ([§8](#8-info-pages)). If it shows one, you are online.
 
 ---
 
-## 3. Physical controls
+## 6. Physical controls
 
 | Control | On the status screen | In the menu |
 |---------|----------------------|-------------|
 | **Rotary encoder** (turn) | Volume up/down | Move through the list, change the value being edited |
 | **Encoder button** (click) | Open the menu | Select the highlighted item |
 | **Confirm button** | Start/stop playing | Select item, save the value being edited |
-| **Back button** | Show the info pages (§5) | Go up one level; at the top level, return to the status screen |
+| **Back button** | Show the info pages ([§8](#8-info-pages)) | Go up one level; at the top level, return to the status screen |
 
 The menu returns to the status screen by itself after 10 seconds without input,
 so the radio never sits in a half-finished menu.
 
 ---
 
-## 4. The status screen
+## 7. The status screen
 
 This is the default display. From top to bottom:
 
@@ -147,13 +277,13 @@ This is the default display. From top to bottom:
 - **Volume** bar — the current volume, 0 to 100
 - **Buffer** bar — how full the stream buffer is. A healthy stream sits near
   full; a bar that keeps dipping towards empty means the network is struggling
-  (§16)
+  ([§19](#19-troubleshooting))
 - **Song title** — scrolls along the bottom when the station sends track
   information. When nothing is playing it reads `[Press Enc for Menu]`
 
 ---
 
-## 5. Info pages
+## 8. Info pages
 
 Pressing **Back** on the status screen brings up a set of detail pages over the
 top of it. Each press moves on to the next page, and the overlay disappears
@@ -178,7 +308,7 @@ The four pages are:
 
 ---
 
-## 6. The menu
+## 9. The menu
 
 Click the **encoder button** on the status screen to open the menu. Turn the
 encoder to move, click the encoder or press **Confirm** to select, press
@@ -203,9 +333,9 @@ Main Menu
   │   └─ Enter Password  — type a password
   └─ System
       ├─ Restart Device  — reboot
-      ├─ Save Config     — write settings to flash (§11)
+      ├─ Save Config     — write settings to flash (§14)
       ├─ WiFi at Start   — connect to the stored network on boot
-      ├─ Blank (0=off)   — display blanking timeout in minutes (§12)
+      ├─ Blank (0=off)   — display blanking timeout in minutes (§15)
       └─ Reset WiFi      — forget the stored credentials (asks first)
 ```
 
@@ -217,17 +347,17 @@ while connected, for instance — so the menu will not always look identical.
 Debug builds carry one extra item, **Debug 10m**, which turns on serial logging
 for ten minutes.
 
-### 6.1 Toggle settings
+### 9.1 Toggle settings
 
 *Play at Start* and *WiFi at Start* are ON/OFF settings. Turn the encoder to
 pick the option, press **Confirm** to keep it, **Back** to leave it alone.
 
-### 6.2 Number settings
+### 9.2 Number settings
 
 *Balance* and *Blank* are numbers. Turn the encoder to change the value,
 **Confirm** to save it, **Back** to cancel.
 
-### 6.3 Text settings
+### 9.3 Text settings
 
 *Enter SSID* and *Enter Password* use a character picker: turn the encoder to
 choose a character, click the **encoder button** to add it, press **Back** to
@@ -236,13 +366,13 @@ delete the character before the cursor, and **Confirm** to finish. Pressing
 
 ---
 
-## 7. Playing stations
+## 10. Playing stations
 
 - **From the menu** — Menu → **Stations**, then pick one. It starts straight
   away and becomes the selected station.
 - **From the status screen** — press **Confirm** to start or stop the station
   that is already selected.
-- **From the web interface** — §9.
+- **From the web interface** — [§12](#12-web-interface).
 
 The display shows up to nine stations; if the list is longer, the rest are
 reachable from the web interface.
@@ -257,7 +387,7 @@ button — cancels a start that has not happened yet.
 
 ---
 
-## 8. Volume and balance
+## 11. Volume and balance
 
 **Volume** is set by turning the encoder on the status screen, or from the web
 interface. The range is 0 to 100, two points per click of the encoder.
@@ -267,21 +397,21 @@ from -100 (full left) through 0 (centre) to +100 (full right), in steps of 5.
 It only ever turns the opposite channel down, never up, so it cannot introduce
 distortion. Balance is saved as soon as you confirm it.
 
-Volume is *not* saved as you change it — see §11.
+Volume is *not* saved as you change it — see [§14](#14-saving-settings).
 
 ---
 
-## 9. Web interface
+## 12. Web interface
 
 With the radio on your network, browse to `http://ESP32-xxxxxx.local/` or to
-the IP address from the System Info page (§5).
+the IP address from the System Info page ([§8](#8-info-pages)).
 
 | Page | Address | What it does |
 |------|---------|--------------|
 | **Home** | `/` | Links to everything else |
 | **Radio Control** | `/radio` | Play and stop stations, add and delete them, volume slider |
 | **Diagnostics** | `/web/diags.html` | Uptime, total play time, memory, firmware details, partition table |
-| **Firmware Update** | `/update` | Upload new firmware (§14) |
+| **Firmware Update** | `/update` | Upload new firmware ([§17](#17-firmware-updates)) |
 
 The pages fetch their data once when they load rather than polling, because
 constant web traffic competes with the audio stream and makes it break up. To
@@ -289,23 +419,25 @@ see fresh numbers, reload the page.
 
 ---
 
-## 10. Managing stations
+## 13. Managing stations
 
 Stations live in a list on the radio, each one a name and a stream URL. The
 `/radio` page is the place to edit it:
 
 - **Add** — type a name and the stream URL, then add. MP3 streams are
-  supported; the usual `http://…/stream.mp3` style of address from a station's
-  website is what you want.
+  supported, over http or https; the usual `http://…/stream.mp3` style of
+  address from a station's website is what you want.
 - **Delete** — remove a station from the list.
 - **Play** — start any station in the list.
 
 Changes are written to flash immediately. A radio that has never had a station
-added starts with one: *Radio FFH*.
+added starts with one: *Radio FFH*. The filesystem image shipped in
+`Software/data/config/stations.json` seeds a fuller list than that if you flash
+it.
 
 ---
 
-## 11. Saving settings
+## 14. Saving settings
 
 Some settings are written to flash the moment you change them, others are only
 written when you ask:
@@ -329,7 +461,7 @@ and at midnight.
 
 ---
 
-## 12. Display blanking
+## 15. Display blanking
 
 Menu → **System** → **Blank (0=off)** sets how many minutes of no input the
 radio waits before switching the display off; 0 leaves it on permanently and 60
@@ -343,9 +475,14 @@ be under it. Playback carries on regardless.
 
 ---
 
-## 13. Status LED
+## 16. The indicator lights
 
-The small LED on the board reports what the radio is doing:
+There are three LEDs on the board.
+
+**Power LED.** Lit whenever the 3.3 V rail is up. If this is dark, nothing else
+in this manual will help — check the supply and the power connector.
+
+**Status LED.** Reports what the firmware is doing:
 
 | Pattern | Meaning |
 |---------|---------|
@@ -354,9 +491,17 @@ The small LED on the board reports what the radio is doing:
 | A brief flash every 2 seconds | Playing |
 | Steady flash, twice a second | Resyncing after a dropped stream |
 
+**RGB LED.** Shows the transport at a glance:
+
+| Colour | Meaning |
+|--------|---------|
+| Red | Stopped — or reconnecting, which looks the same because nothing is coming out of the DAC. The flashing status LED is what tells those two apart |
+| Green | Playing an `http://` stream |
+| Blue | Playing an `https://` stream |
+
 ---
 
-## 14. Firmware updates
+## 17. Firmware updates
 
 Browse to `/update` and upload a new firmware image (`firmware.bin`). The radio
 restarts into the new firmware when the upload finishes. There are two
@@ -365,11 +510,14 @@ partitions, so an interrupted upload leaves the previous firmware intact.
 The web pages and default configuration live in a separate filesystem image
 (`spiffs.bin`), uploaded the same way from `/updatefs`.
 
+Both images are produced by a PlatformIO build in `Software/` and land in
+`Software/.pio/build/internet-radio/`.
+
 Do not cut the power during an upload.
 
 ---
 
-## 15. Factory reset
+## 18. Factory reset
 
 | What | How |
 |------|-----|
@@ -379,52 +527,127 @@ Do not cut the power during an upload.
 
 After a full reset the radio comes back with no WiFi credentials and the
 default station, exactly as it left the bench. It will start hunting for a
-network on its own (§2.2); there is nothing you have to do first.
+network on its own ([§5.1](#51-it-looks-for-a-network-by-itself)); there is
+nothing you have to do first.
 
 ---
 
-## 16. Troubleshooting
+## 19. Troubleshooting
 
-**Nothing on the display**
-Check that the blanking timeout has not switched it off (§12) — turn the
-encoder and see whether it lights. Otherwise check the I2C wiring; the radio
-can scan the bus for you at `/utils/scanI2C`.
+### Nothing happens at all
 
-**No sound, but the display says *Playing***
-Check the volume (§8) and the balance — a balance of ±100 silences one channel
-entirely. If the startup jingle plays at boot but streams do not, the problem
-is the stream rather than the audio hardware.
+Check the power LED. If it is dark, the board is not powered: check the supply,
+and check which pin of the power header you used —
+pin 1 is for 5 V, pin 2 is for 12 V ([§3](#3-connecting-it-up)). If the LED is
+lit but the display stays blank and no jingle plays, the board may never have
+been programmed; see
+[Hardware/README.md §8](Hardware/README.md#8-bring-up-and-first-flash).
 
-**Audio breaks up, buffer bar keeps dipping**
+### Nothing on the display, but the jingle plays
+
+The radio is running and the problem is the display or its wiring.
+
+- Check that the blanking timeout has not switched it off
+  ([§15](#15-display-blanking)) — turn the encoder and see whether it lights.
+- Check the SV1 wiring, especially that SDA and SCL have not been swapped and
+  that the panel has both ground (pin 8) and 3.3 V (pin 9).
+- The radio can scan the I2C bus for you at `/utils/scanI2C`. A 128 × 64 OLED
+  normally answers at 0x3C. If the scan finds nothing, it is a wiring fault; if
+  it finds the display, the panel may be an SSD1306 where the firmware was
+  built for an SH1106, or the other way round — that is a build flag in
+  `Software/platformio.ini`.
+
+### No sound, but the display says *Playing*
+
+- Check the volume ([§11](#11-volume-and-balance)) and the balance — a balance
+  of ±100 silences one channel entirely.
+- If the startup jingle plays at boot but streams do not, the problem is the
+  stream rather than the audio hardware.
+- If the jingle does not play either, the fault is in the audio chain: check
+  the J2 wiring and that your amplifier or speakers are on the right input.
+  Remember that this is a **line output** — plugging headphones straight in
+  gives almost nothing.
+
+### Sound from one channel only
+
+Check the balance first. If balance is centred, it is the J2 wiring or the
+amplifier.
+
+### Audio breaks up, buffer bar keeps dipping
+
 The stream is arriving more slowly than it is being played. Try a lower-bitrate
 stream or a different station, move the radio closer to the access point, and
-check the signal strength on the WiFi info page (§5). Reloading web pages
-repeatedly while listening will also do it.
+check the signal strength on the WiFi info page ([§8](#8-info-pages)).
+Reloading web pages repeatedly while listening will also do it. If the signal
+is weak and the radio is in a metal or foil-lined enclosure, that is the first
+thing to change.
 
-**Stuck on *Resyncing***
+### Stuck on *Resyncing*
+
 The station's server is unreachable or has dropped the connection. The radio
-keeps trying; check the stream URL on the Station Info page (§5) and try
-another station to tell a dead stream apart from a dead network.
+keeps trying; check the stream URL on the Station Info page
+([§8](#8-info-pages)) and try another station to tell a dead stream apart from
+a dead network.
 
-**Cannot find the radio on the network**
-Read the IP address from the System Info page (§5) and use it directly —
-`.local` addressing does not work on every network. If there is no IP address,
-the radio is not connected: redo §2.2.
+### Cannot find the radio on the network
 
-**The captive portal page does not open**
+Read the IP address from the System Info page ([§8](#8-info-pages)) and use it
+directly — `.local` addressing does not work on every network. If there is no
+IP address, the radio is not connected: redo [§5](#5-connecting-to-wifi).
+
+### The captive portal page does not open
+
 Browse to `http://192.168.4.1` by hand. Some phones need mobile data turned off
 before they will talk to a network that has no internet connection. Check the
 display, too: if the radio has moved on to its WPS phase the portal network is
-no longer there, and you need to wait for it to come back round (§2.2).
+no longer there, and you need to wait for it to come back round
+([§5.1](#51-it-looks-for-a-network-by-itself)).
 
-**The portal shows no networks, or not the one you want**
+### The portal shows no networks, or not the one you want
+
 Press **Rescan** and wait a few seconds. The page shows the previous scan's
 result, so the first press often returns the same empty list and the second
 shows the networks. A reload does the same thing. Remember that the radio is
 2.4 GHz only — a 5 GHz network will never appear.
 
-**An info page disappears before you can read it**
-Hold the Back button down instead of pressing it (§5).
+### A button or the encoder does nothing
+
+Every switch on SV1 works by pulling its pin to ground, so the usual fault is a
+missing ground wire on pin 8. If the encoder counts backwards, swap pins 5 and
+6. If only the **Back** button is dead, check pin 7 — that one input depends on
+a pull-up resistor on the board and is the most sensitive to a bad joint.
+
+### An info page disappears before you can read it
+
+Hold the Back button down instead of pressing it ([§8](#8-info-pages)).
+
+---
+
+## 20. Specifications
+
+| | |
+|---|---|
+| **Processor** | ESP32-WROOM-32, dual-core 240 MHz, 4 MB flash |
+| **WiFi** | 802.11 b/g/n, **2.4 GHz only** |
+| **Audio decoding** | MP3, with ICY metadata |
+| **Audio output** | PCM5102A I2S DAC, stereo line level, ≈ 0.5 Vrms, ≈ 450 Ω source impedance |
+| **Display** | 128 × 64 monochrome OLED over I2C, SH1106 or SSD1306 |
+| **Controls** | Rotary encoder with push switch, plus Confirm and Back buttons |
+| **Indicators** | Power LED, status LED, WS2812B RGB LED |
+| **Power input** | 12 V DC (protected) or regulated 5 V DC, ≈ 500 mA |
+| **Stations** | No fixed limit in storage; the OLED menu lists the first nine |
+| **Updates** | Over WiFi, with two app partitions for rollback safety |
+| **Board** | 70.5 × 56 mm, 2 layers, 4 × M3 mounting holes on 63.5 × 49 mm centres |
+
+---
+
+## Further reading
+
+- [Hardware/README.md](Hardware/README.md) — circuit description, bill of
+  materials, connector pinouts, assembly and bring-up
+- [Software/README.md](Software/README.md) — building the firmware
+- [Software/SPECIFICATION.md](Software/SPECIFICATION.md) — firmware internals
+  and the full REST API
 
 ---
 
@@ -433,6 +656,9 @@ Hold the Back button down instead of pressing it (§5).
 Copyright (c) 2025-2026 Ian Sparkes. All rights reserved.
 
 The firmware and the hardware design are covered by a single
-Attribution-NonCommercial license — see [`LICENSE`](../LICENSE) at the repository root.
-Third-party components keep their own licenses, some of them GPL-3.0; see clause 6
-there.
+Attribution-NonCommercial license — see [`LICENSE`](LICENSE) at the repository
+root. Third-party components keep their own licenses, some of them GPL-3.0 or
+LGPL; see clause 6 there.
+
+The hardware carries no warranty and has not been tested against any safety,
+EMC or radio standard.

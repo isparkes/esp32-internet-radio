@@ -4,7 +4,9 @@ An ESP32-based internet radio with an OLED menu system and web interface. The ra
 
 ## Documentation
 
-- [USER_MANUAL.md](USER_MANUAL.md) — operating the radio: controls, menu, info pages, web interface, troubleshooting
+- [../README.md](../README.md) — the project as a whole: hardware and software together
+- [../USER_MANUAL.md](../USER_MANUAL.md) — building, connecting and operating the radio
+- [../Hardware/README.md](../Hardware/README.md) — the board: circuit, bill of materials, connectors, bring-up
 - [SPECIFICATION.md](SPECIFICATION.md) — technical specification: architecture, pin assignment, API, storage layout
 
 ## Hardware
@@ -98,9 +100,14 @@ Once connected to WiFi, access the device at `http://<device-ip>/` or `http://<h
 
 ## Configuration
 
+The OLED controller is selected in `platformio.ini`, because it decides which
+driver class the menu system is compiled against:
+
+- `-DMENU_DISPLAY_SH1106` — 1.3" panels (the default)
+- `-DMENU_DISPLAY_SSD1306` — 0.96" and 2.42" panels
+
 Edit `include/Configuration.h` to change:
 
-- `OLED_SH1106` / `OLED_SSD1306` — display type
 - `MAX_GAIN` — maximum audio gain (default 1.2)
 - `DEFAULT_OLED_BLANK_MINS` — factory default display blanking timeout in minutes (default 0 = never blank)
 - `MAX_OLED_BLANK_MINS` — longest blanking timeout selectable in the menu (default 60)
@@ -132,6 +139,6 @@ warranty and has not been tested against any safety, EMC or radio standard.
 
 The third-party libraries listed above remain under their own licenses. Note in particular
 that ESP8266Audio is GPL-3.0, as is `lib/AudioFileSourceICYStreamSecure/`, which is derived
-from it; the non-commercial restriction does not apply to those components, and anyone
-distributing a compiled firmware image has to satisfy the GPL as well. See clause 6 of the
-license.
+from it, and that ESPAsyncWebServer, AsyncTCP and Time are LGPL. The non-commercial
+restriction does not apply to those components, and anyone distributing a compiled firmware
+image has to satisfy the GPL and the LGPL as well. See clause 6 of the license.

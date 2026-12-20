@@ -11,12 +11,13 @@ to as "the Works":
 
   "Software" means the firmware source code, build and partition
   configuration, web interface assets, default data files and written
-  documentation distributed under Software/.
+  documentation distributed under Software/ or at the repository root.
 
-  "Hardware" means the hardware design files distributed under Hardware/,
-  including the schematic, the PCB layout, the project, library and footprint
-  configuration, and any netlist, bill of materials, gerber, drill, pick and
-  place or assembly file generated from them.
+  "Hardware" means the hardware design files and written documentation
+  distributed under Hardware/, including the schematic, the PCB layout, the
+  project, library and footprint configuration, and any netlist, bill of
+  materials, gerber, drill, pick and place or assembly file generated from
+  them.
 
 "Product" means a physical board, assembly or finished device manufactured
 from the Hardware, in whole or in part.
@@ -98,6 +99,10 @@ following conditions:
        Software/lib/AudioFileSourceICYStreamSecure/, which is a derivative of
        it, both of which are licensed under the GNU General Public License
        version 3;
+     - the ESPAsyncWebServer and AsyncTCP libraries, licensed under the GNU
+       Lesser General Public License version 3, and the Time library,
+       licensed under the GNU Lesser General Public License version 2.1 or
+       later;
      - schematic symbols and PCB footprints from the KiCad and other
        component libraries.
 
@@ -105,9 +110,9 @@ following conditions:
    not altered by this license and which govern in place of it wherever the
    two differ. Nothing in this license grants you any right in third-party
    material that its own license does not already grant. In particular, the
-   GNU General Public License does not permit the non-commercial restriction
-   in clause 2 to be imposed on the components it covers, and clause 2
-   therefore does not apply to them.
+   GNU General Public License and the GNU Lesser General Public License do
+   not permit the non-commercial restriction in clause 2 to be imposed on the
+   components they cover, and clause 2 therefore does not apply to them.
 
    Anyone distributing a compiled firmware image built from the Software is
    responsible for satisfying the terms of every license that applies to the
