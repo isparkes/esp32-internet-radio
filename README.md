@@ -14,7 +14,7 @@ resistors** — see [Two ways to build it](#two-ways-to-build-it).
 InternetRadio/
 ├── Hardware/          KiCad 10 schematic and PCB for the dedicated board
 ├── Software/          PlatformIO firmware, web assets and default data
-├── images/            Photos of the off-the-shelf modules
+├── images/            Photos of the off-the-shelf modules and a render of the PCB
 ├── USER_MANUAL.md     Building, connecting and operating the radio
 ├── LICENSE            Attribution-NonCommercial, covers hardware and firmware
 └── README.md          This file
@@ -244,7 +244,9 @@ externally, one per channel:
 
 That divides by 560 / (1800 + 560) ≈ 0.24, about **−12.5 dB**, bringing full
 scale down to roughly **0.5 Vrms** with a source impedance of about 450 Ω —
-identical to `R9`/`R12` and `R10`/`R11` on the dedicated board. Any pair in the
+the same resistors as `R9`/`R12` and `R10`/`R11` on the dedicated board, where
+the 470 Ω filter resistor in front of them takes the level down a little
+further, to about 0.4 Vrms. Any pair in the
 same ratio works; 2.2 kΩ and 680 Ω is the obvious alternative.
 
 Take the signal from the module's `L` and `R` pads rather than the 3.5 mm jack,
@@ -307,12 +309,15 @@ A single 70.5 × 56 mm two-layer board carrying everything but the display,
 encoder and buttons, which live on a loom so they can be mounted in an
 enclosure front panel.
 
+<p align="center"><img src="images/InternetRadioPCBV0.5.png" width="80%"><br>
+<em>The dedicated board, revision V0.5</em></p>
+
 ```
   12 V in ──▶ D1 ──▶ MC34063A buck ──▶ 5 V ──┬──▶ AMS1117-3.3  ──▶ 3V3ESP ──▶ ESP32-WROOM-32
-  (J3 pin 2)   reverse-     + L1 100uH       │                                      │
+  (J3 pin 1)   reverse-     + L1 100uH       │                                      │
                polarity                      ├──▶ ME6211C33 LDO ──▶ 3V3D   ──▶ PCM5102A  I2S
-  5 V in ─────────────────────────────────▶  │                                digital   ◀──┘
-  (J3 pin 1, bypasses the buck)              ├──▶ ME6211C33 LDO ──▶ 3V3A   ──▶ PCM5102A
+                                             │                                digital   ◀──┘
+  5 V aux out (J4) ◀─────────────────────────├──▶ ME6211C33 LDO ──▶ 3V3A   ──▶ PCM5102A
                                              │                                analog + charge pump
                                              └──▶ WS2812B RGB indicator             │
                                                                                     ▼
@@ -323,8 +328,8 @@ enclosure front panel.
 Three separate 3.3 V rails — one for the ESP32, one for the DAC's digital side
 and one for its analog side and charge pump — keep the radio's switching noise
 out of the audio. The output of the DAC passes through a 470 Ω / 2.2 nF
-reconstruction filter and a resistive attenuator, and leaves on a 3-pin header
-at roughly 0.5 Vrms: a **line-level output for an amplifier or active speakers**,
+reconstruction filter and a resistive attenuator, and leaves on a 3-pin JST PH
+at roughly 0.4 Vrms: a **line-level output for an amplifier or active speakers**,
 not a headphone drive.
 
 Full detail, including the bill of materials, is in

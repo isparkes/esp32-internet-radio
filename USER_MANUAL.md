@@ -85,22 +85,16 @@ There are two ways to build the radio, and the firmware is the same for both:
 
 ### 2.2 Power
 
-Either of:
-
-- **12 V DC**, 500 mA or better, into pin 2 of the power header. The board's
-  own converter makes the 5 V. This input is protected against reverse
-  polarity.
-- **Regulated 5 V DC**, 500 mA or better, into pin 1 of the same header,
-  bypassing that converter. This is the easy route if you have a USB supply and
-  a cable to sacrifice. **There is no reverse-polarity protection on this
-  input** — check it twice before switching on.
-
-Never connect both at once.
+**12 V DC**, 500 mA or better, into the power connector J3. The board's own
+converter makes the 5 V, and the input is protected against reverse polarity.
+Anything from about 7 V to 15 V will do. The board has no 5 V or USB power
+input.
 
 ### 2.3 Audio
 
 Active (powered) speakers, or an amplifier with a line input. The radio puts
-out roughly 0.5 Vrms per channel — ordinary line level — on a 3-pin header.
+out roughly 0.4 Vrms per channel — ordinary line level — on a 3-pin JST
+connector.
 
 ### 2.4 For the first flash only
 
@@ -112,28 +106,37 @@ adapter will damage the ESP32 module.
 
 ## 3. Connecting it up
 
-Four connections, all 2.54 mm pin headers. (Building from modules instead? The
+Four connections: keyed JST plugs for power (J3) and audio (J2), and 2.54 mm
+pin headers for the front panel (SV1) and serial (SV2). A fifth, J4, is an
+optional 5 V output. (Building from modules instead? The
 wiring is in [README.md](README.md#wiring) — then pick this manual up again at
 [§4](#4-first-power-on).)
 
-### Power — J3
+### Power — J3 (JST XH, 2-pin)
 
 | Pin | Connect |
 |-----|---------|
-| 1 | +5 V, *if* you are feeding regulated 5 V |
-| 2 | +12 V, *if* you are feeding 12 V |
-| 3 | Ground (either way) |
+| 1 | +12 V |
+| 2 | Ground |
 
-### Audio — J2
+### 5 V out — J4 (JST XH, 2-pin, optional)
+
+Pin 1 is +5 V and pin 2 is ground, for a small accessory drawing up to about
+200 mA. It is an **output**: never connect a power supply here. J4 is the same
+connector as J3, so make sure the 12 V lead goes into J3 — 12 V into J4 will
+destroy the board.
+
+### Audio — J2 (JST PH, 3-pin)
 
 | Pin | Connect |
 |-----|---------|
 | 1 | Left channel |
-| 2 | Right channel |
-| 3 | Ground / screen |
+| 2 | Ground / screen |
+| 3 | Right channel |
 
-A 3.5 mm socket wired tip = pin 1, ring = pin 2, sleeve = pin 3 gives you a
-standard line out.
+This is the same order as the `IN L / GND / R` pads on the common TDA7379
+amplifier boards, so a straight three-wire lead works. For a 3.5 mm socket,
+wire tip = pin 1, ring = pin 3, sleeve = pin 2.
 
 ### Display, encoder and buttons — SV1
 
@@ -149,7 +152,7 @@ All nine front-panel wires are on this one header.
 | 6 | Encoder B (often labelled DT) |
 | 7 | Back button — other side of the button to pin 8 |
 | 8 | Ground: OLED GND, the encoder's common pin, and one side of both buttons |
-| 9 | 3.3 V: OLED VCC, and the encoder's VCC if the module you have wants one |
+| 9 | 3.3 V (filtered on the board): OLED VCC, and the encoder's VCC if the module you have wants one |
 
 Every switch pulls its pin down to ground; nothing needs a resistor fitted
 outside the board.
@@ -643,11 +646,11 @@ Hold the Back button down instead of pressing it ([§8](#8-info-pages)).
 | **Processor** | ESP32-WROOM-32, dual-core 240 MHz, 4 MB flash |
 | **WiFi** | 802.11 b/g/n, **2.4 GHz only** |
 | **Audio decoding** | MP3, with ICY metadata |
-| **Audio output** | PCM5102A I2S DAC, stereo line level, ≈ 0.5 Vrms, ≈ 450 Ω source impedance |
+| **Audio output** | PCM5102A I2S DAC, stereo line level, ≈ 0.4 Vrms, ≈ 450 Ω source impedance |
 | **Display** | 128 × 64 monochrome OLED over I2C, SH1106 or SSD1306 |
 | **Controls** | Rotary encoder with push switch, plus Confirm and Back buttons |
 | **Indicators** | Power LED, status LED, WS2812B RGB LED |
-| **Power input** | 12 V DC (protected) or regulated 5 V DC, ≈ 500 mA |
+| **Power input** | 12 V DC (7–15 V, reverse-polarity protected), ≈ 500 mA; 5 V auxiliary output up to ≈ 200 mA |
 | **Stations** | No fixed limit in storage; the OLED menu lists the first nine |
 | **Updates** | Over WiFi, with two app partitions for rollback safety |
 | **Board** | 70.5 × 56 mm, 2 layers, 4 × M3 mounting holes on 63.5 × 49 mm centres |

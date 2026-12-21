@@ -11,6 +11,9 @@ four parts live on a loom so they can be mounted in an enclosure.
 > deliberately a superset of the module build, and its SV1 header matches the
 > OLED/encoder panel pin for pin.
 
+<p align="center"><img src="../images/InternetRadioPCBV0.5.png" width="80%"><br>
+<em>Revision V0.5 — the prototype layout</em></p>
+
 | | |
 |---|---|
 | **Schematic** | `InternetRadio.kicad_sch` (single sheet, A3) |
@@ -45,13 +48,13 @@ The local footprint library is declared in `fp-lib-table` as
 
 ```
                           ┌──────────────┐
-        J3.2  12 V ──▶ D1 │  MC34063AD   │   L1 100uH
+        J3.1  12 V ──▶ D1 │  MC34063AD   │   L1 100uH
               in      SS14│  step-down   ├───^^^^^──┬──▶ 5V rail
                       ────┤  R1 0R22 Isc │          │
                           │  R5/R6 f/b   │   D2 SS14│
                           └──────┬───────┘   catch ─┴── GND
-        J3.1  5 V in ────────────────────────────────▶ 5V rail
-              (buck bypassed)                           │
+        J4.1  5 V aux out ◀─────────────────────────────┤ 5V rail
+                                                        │
                                                         │
          ┌──────────────────────────────┬───────────────┼──────────────┐
          │                              │               │              │
@@ -73,9 +76,10 @@ The local footprint library is declared in `fp-lib-table` as
        │         │                       ┌──────▼──────────────────┐
      SV2       SV1                       │ 470R + 2.2nF filter,    │
    serial   OLED / encoder /             │ 1k8 : 560R attenuator   │
-   (3V3)    buttons  (3V3ESP)            └──────────┬──────────────┘
+   (3V3)    buttons  (3V3ESP             └──────────┬──────────────┘
+            via R13/C28 filter)                     │
                                                     ▼
-                                            J2  line out L / R / GND
+                                            J2  line out L / GND / R
 ```
 
 ---
@@ -84,20 +88,19 @@ The local footprint library is declared in `fp-lib-table` as
 
 ### 2.1 Input
 
-`J3` is a 3-pin 2.54 mm header with two mutually exclusive ways in:
+`J3` is a keyed 2-pin JST XH (2.5 mm) and is the board's only power input:
 
 | J3 pin | Net | Use |
 |--------|-----|-----|
-| 1 | `5V` | Feed a regulated **5 V** supply here and the buck converter is bypassed entirely |
-| 2 | `PWR_INPUT` | Feed an unregulated **12 V** supply here and the on-board buck makes the 5 V |
-| 3 | `GND` | Ground, common to both |
+| 1 | `PWR_INPUT` | Unregulated **12 V** in; the on-board buck makes the 5 V |
+| 2 | `GND` | Ground |
 
-Use one or the other, not both. `D1` (SS14) sits between `PWR_INPUT` and the
-`VIN` rail, giving reverse-polarity protection at the cost of about 0.45 V.
-There is no such diode in front of pin 1 — a 5 V supply connected backwards
-will reach the regulators directly, so get it right.
+`D1` (SS14) sits between `PWR_INPUT` and the `VIN` rail, giving reverse-polarity
+protection at the cost of about 0.45 V. There is no 5 V input: earlier
+revisions had one on the power header, and it has been replaced by the 5 V
+*output* on `J4` (§2.5).
 
-The practical input range on pin 2 is roughly **7 V to 15 V**. The lower end
+The practical input range on pin 1 is roughly **7 V to 15 V**. The lower end
 is set by wanting useful step-down headroom; the upper end by the 16 V rating
 of `C2` on the `VIN` rail, not by the MC34063 itself, which would take 40 V.
 
@@ -125,7 +128,7 @@ reason.
 
 | Rail | Regulator | Package | Feeds | Local decoupling |
 |------|-----------|---------|-------|------------------|
-| `3V3ESP` | U2, AMS1117-3.3 | SOT-223 | ESP32-WROOM-32, pull-ups, OLED and encoder via SV1, serial header | C11, C25 (220 µF), C15, C26 (100 nF) |
+| `3V3ESP` | U2, AMS1117-3.3 | SOT-223 | ESP32-WROOM-32, EN pull-up, serial header, and (through R13) the OLED and encoder on SV1 | C11, C25 (220 µF), C15 (100 nF); C26 (100 nF) right at the module's VDD pin |
 | `3V3D` | U4, ME6211C33M5 | SOT-23-5 | PCM5102A DVDD (pin 20) | C9 (10 µF), C14 (0.1 µF) |
 | `3V3A` | U1, ME6211C33M5 | SOT-23-5 | PCM5102A AVDD (pin 8) and CPVDD (pin 1) | C8, C17 (10 µF), C13, C19 (0.1 µF) |
 
@@ -140,7 +143,34 @@ something like 120 mA with peaks beyond 250 mA while transmitting. Budget for
 a few hundred milliwatts in its tab and keep the copper pour underneath it
 intact.
 
-### 2.4 Rail test points
+### 2.4 Display supply filter
+
+The OLED is fed from `3V3ESP` through a small RC filter rather than directly:
+`R13` (4.7 Ω, 1206) in series, with `C28` (47 µF, 1206) to ground right at SV1
+pin 9. An OLED scans its rows a few thousand times a second, so its supply
+current pulses in the audio band; this filter (corner about 1 kHz) keeps most
+of those pulses off the ESP32's rail and so away from the 5 V rail that feeds
+the DAC's regulators. The drop across R13 is under 0.15 V at the display's
+usual 20–30 mA.
+
+`C28` should be a 10 V X5R/X7R part: ceramic capacitors lose much of their
+value under DC bias, and a 6.3 V 47 µF part is worth only 15–20 µF at 3.3 V.
+
+### 2.5 5 V auxiliary output
+
+`J4` (2-pin JST XH, pin 1 `5V`, pin 2 `GND`) brings the 5 V rail out for an
+accessory. It comes straight off the buck converter's output with no fuse or
+filter, so keep it to about **200 mA**: the MC34063 runs out of headroom at
+around 0.6 A in total and the board itself can take 250–450 mA. Anything
+drawing current in sharp pulses — motors, relays, more LEDs — puts that noise
+onto the rail that feeds the DAC's regulators.
+
+> **J3 and J4 use the same connector.** A 12 V lead plugged into J4 by mistake
+> puts 12 V on the 5 V rail and will destroy the ME6211 regulators (6.5 V
+> maximum), the WS2812B and probably more. Label the leads, or fit J4 only when
+> it is needed.
+
+### 2.6 Rail test points
 
 Five 2.0 × 2.0 mm pads let you check every rail without probing a component:
 
@@ -246,16 +276,18 @@ Per channel, from the DAC pin to the connector:
 
 - **R2/C21 (and R3/C20)** form a first-order reconstruction filter with a
   corner around 150 kHz, cleaning up the DAC's out-of-band content.
-- **R9/R12 (and R10/R11)** attenuate by 560 / (1800 + 560) ≈ 0.24, about
-  −12.5 dB. The PCM5102A's 2.1 Vrms full scale therefore arrives at the
-  connector at roughly **0.5 Vrms**, which is a sensible line level for a
-  consumer amplifier input and leaves headroom against the firmware's 1.2
-  maximum gain.
+- **R9/R12 (and R10/R11)** form the attenuator. R2 is in series with R9 at
+  audio frequencies, so the division is 560 / (470 + 1800 + 560) ≈ 0.2, about
+  −14 dB. The PCM5102A's 2.1 Vrms full scale therefore arrives at the
+  connector at roughly **0.4 Vrms** — just enough to drive a TDA7379-class
+  amplifier (26 dB gain) to full power on 12 V, and a sensible line level for
+  other amplifier inputs.
 - The source impedance at J2 is around **450 Ω**. This is a **line output
   only** — it will not drive headphones or a passive speaker to any useful
   volume. Connect it to active speakers or an amplifier.
 
-`J2` pin 1 is left, pin 2 is right, pin 3 is ground.
+`J2` pin 1 is left, pin 2 is ground, pin 3 is right — the same order as the
+`IN L / GND / R` pads on common TDA7379 amplifier boards.
 
 ---
 
@@ -302,7 +334,7 @@ The whole front panel arrives on this one header.
 | 6 | `ENC_B` | Encoder output B (DT) |
 | 7 | `BTN_BACK` | Back button, other side to GND |
 | 8 | `GND` | Common ground for the display, encoder and both buttons |
-| 9 | `3V3ESP` | 3.3 V for the display and the encoder |
+| 9 | `3V3ESP` via R13 | 3.3 V for the display and the encoder, through the RC filter of §2.4 |
 
 All switch inputs are active low. The encoder's common pin goes to GND (pin 8),
 not to 3.3 V.
@@ -323,17 +355,21 @@ from J3 and use the adapter for data only.
 
 **The adapter must be 3.3 V logic.** A 5 V one will damage the module.
 
-### J2 — audio out (1 × 3, 2.54 mm)
+### J2 — audio out (JST PH, 3-pin, 2.0 mm)
 
 | Pin | Signal |
 |-----|--------|
-| 1 | Left, ≈ 0.5 Vrms, ≈ 450 Ω source |
-| 2 | Right, same |
-| 3 | Ground |
+| 1 | Left, ≈ 0.4 Vrms, ≈ 450 Ω source |
+| 2 | Ground |
+| 3 | Right, same |
 
-### J3 — power in (1 × 3, 2.54 mm)
+### J3 — power in (JST XH, 2-pin, 2.5 mm)
 
-See [§2.1](#21-input).
+Pin 1 is +12 V, pin 2 is ground. See [§2.1](#21-input).
+
+### J4 — 5 V auxiliary out (JST XH, 2-pin, 2.5 mm)
+
+Pin 1 is +5 V, pin 2 is ground. An output only — see [§2.5](#25-5-v-auxiliary-output).
 
 ### Test points
 
@@ -345,13 +381,13 @@ See [§2.1](#21-input).
 | TP4 | `RXD` | Serial receive |
 | TP5 | `3V3` | 3V3ESP |
 | TP6 | `G` | Ground — the return for TP1 and TP2 |
-| W1–W5 | rail pads | See [§2.4](#24-rail-test-points) |
+| W1–W5 | rail pads | See [§2.6](#26-rail-test-points) |
 
 ---
 
 ## 7. Bill of materials
 
-70 placements, of which 4 are mounting holes and 11 are test pads.
+73 placements, of which 4 are mounting holes and 11 are test pads.
 
 ### Integrated circuits and semiconductors
 
@@ -370,7 +406,7 @@ See [§2.1](#21-input).
 
 | Ref | Value | Package | Function |
 |-----|-------|---------|----------|
-| L1 | 100 µH | 10.4 × 10.4 × 4.8 mm shielded | Buck inductor, needs ≥ 1 A saturation rating |
+| L1 | 100 µH | 10.4 × 10.4 × 4.8 mm shielded | Buck inductor, needs ≥ 1.5 A saturation rating (peak switch current is about 1.4 A) |
 | R1 | 0.22 Ω | 1206 | Buck current sense |
 | R2, R3 | 470 Ω | 0805 | Output filter series |
 | R5 | 3 kΩ | 0805 | Buck feedback upper |
@@ -379,12 +415,14 @@ See [§2.1](#21-input).
 | R11, R12 | 560 Ω | 0805 | Output attenuator shunt |
 | R4, R8 | 10 kΩ | 0805 | LED series (power, status) |
 | R7 | 10 kΩ | 0805 | EN pull-up |
+| R13 | 4.7 Ω | 1206 | OLED supply filter, series |
 | C2 | 220 µF 16 V | SMD electrolytic 6.3 × 7.7 | VIN bulk |
 | C3 | 220 µF 16 V | SMD electrolytic 6.3 × 5.4 | 5 V bulk |
 | C11, C22, C25 | 220 µF 6.3 V | SMD electrolytic 6.3 × 5.4 | 5 V and 3V3ESP bulk |
 | C8, C9, C16, C17, C24 | 10 µF | 1206 | Rail decoupling, DAC LDO output |
 | C10, C12 | 2.2 µF | 0805 | DAC VNEG and charge-pump flying cap |
 | C27 | 1 µF | 0805 | EN reset delay |
+| C28 | 47 µF 10 V X5R/X7R | 1206 | OLED supply filter, at SV1 pin 9 |
 | C1, C6, C15, C23, C26 | 100 nF | 0805 | Supply decoupling |
 | C4, C5, C13, C14, C18, C19 | 100 nF | 0805 | Supply decoupling (marked `0.1` in the schematic) |
 | C20, C21 | 2.2 nF | 0805 | Output reconstruction filter |
@@ -399,7 +437,8 @@ See [§2.1](#21-input).
 |-----|------|
 | SV1 | 1 × 9 pin header, 2.54 mm, vertical |
 | SV2 | 1 × 4 pin header, 2.54 mm |
-| J2, J3 | 1 × 3 pin header, 2.54 mm |
+| J2 | JST PH, 3-pin vertical, B3B-PH-K |
+| J3, J4 | JST XH, 2-pin vertical, B2B-XH-A |
 | TP1–TP6 | 1.5 mm test pads (no part to fit) |
 | W1–W5 | 2.0 × 2.0 mm test pads (no part to fit) |
 | H1–H4 | M3 mounting holes, 3.2 mm |
@@ -476,8 +515,9 @@ first-flash tool only.
 - **No USB and no auto-reset.** Deliberate — the board is meant to be flashed
   once and then updated over the air. The cost is the manual BOOT/EN dance in
   §8.
-- **No USB power path.** 5 V on J3 pin 1 has no protection diode in front of
-  it.
+- **12 V input only.** There is no 5 V or USB power input; J4 is a 5 V
+  *output*. J3 and J4 are the same connector type, so a misplugged 12 V lead
+  can reach the 5 V rail — see [§2.5](#25-5-v-auxiliary-output).
 - **The AMS1117 is the thermal limit.** It is a linear regulator dropping
   1.7 V into the ESP32's transmit bursts. There is no heatsinking beyond the
   pour under its tab.
@@ -488,7 +528,7 @@ first-flash tool only.
 - **The antenna keepout has to be respected by the enclosure**, not just the
   PCB.
 - **The WS2812B is driven at 3.3 V from a 5 V supply** — see [§5](#5-indicators).
-- **The audio output is line level into a high-ish source impedance** — see
+- **The audio output is line level, about 0.4 Vrms from about 450 Ω** — see
   [§4](#4-audio). It expects an amplifier.
 - **This design has not been tested against any safety, EMC or radio
   standard**, and carries no warranty. It is a hobby board. Treat the
