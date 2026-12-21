@@ -14,7 +14,7 @@ resistors** — see [Two ways to build it](#two-ways-to-build-it).
 InternetRadio/
 ├── Hardware/          KiCad 10 schematic and PCB for the dedicated board
 ├── Software/          PlatformIO firmware, web assets and default data
-├── images/            Photos of the off-the-shelf modules and a render of the PCB
+├── images/            Module photos, a render of the PCB and the module wiring diagram
 ├── USER_MANUAL.md     Building, connecting and operating the radio
 ├── LICENSE            Attribution-NonCommercial, covers hardware and firmware
 └── README.md          This file
@@ -178,7 +178,12 @@ flag rather than a wiring fault.
 
 ### Wiring
 
-Everything below is a direct pin-to-pin connection.
+<p align="center"><img src="images/ModuleWiring.svg" width="100%"></p>
+
+The diagram shows the complete self-contained build, with the 12 V supply,
+buck module and amplifier described in
+[Power, and driving real speakers](#power-and-driving-real-speakers). The tables
+below list the same connections. Everything is a direct pin-to-pin connection.
 
 **DAC — GY-PCM5102A**
 
