@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1420" height="1320" viewBox="0 0 1420 1320" font-family="Helvetica, Arial, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
-<rect x="0" y="0" width="1420" height="1320" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1420" height="1340" viewBox="0 0 1420 1340" font-family="Helvetica, Arial, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+<rect x="0" y="0" width="1420" height="1340" fill="#ffffff"/>
 <text x="40" y="46" font-size="26" text-anchor="start" font-weight="bold" font-style="normal" fill="#222">Module build — wiring</text>
 <text x="40" y="74" font-size="15" text-anchor="start" font-weight="normal" font-style="normal" fill="#555">ESP32 DevKit V1 (38-pin)  ·  GY-PCM5102A DAC  ·  OLED/encoder panel  ·  12 V → 5 V buck  ·  TDA7379 amplifier</text>
 <rect x="560" y="165" width="300" height="760" rx="10" fill="#f4f6fa" stroke="#2b3a55" stroke-width="2.5"/>
 <rect x="630" y="170" width="160" height="28" rx="4" fill="#e3e7ef" stroke="#9aa6bd" stroke-width="1.5"/>
 <text x="710.0" y="189" font-size="12" text-anchor="middle" font-weight="normal" font-style="normal" fill="#6b778d">antenna</text>
 <rect x="680.0" y="905" width="60" height="26" rx="5" fill="#c9ced8" stroke="#7d8597" stroke-width="1.5"/>
-<text x="710.0" y="948" font-size="12" text-anchor="middle" font-weight="normal" font-style="normal" fill="#6b778d">USB</text>
+<text x="710.0" y="898" font-size="12" text-anchor="middle" font-weight="normal" font-style="normal" fill="#6b778d">USB</text>
 <text x="710.0" y="560" font-size="24" text-anchor="middle" font-weight="bold" font-style="normal" fill="#2b3a55">ESP32</text>
 <text x="710.0" y="588" font-size="18" text-anchor="middle" font-weight="bold" font-style="normal" fill="#2b3a55">DevKit V1</text>
 <text x="710.0" y="610" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#6b778d">38-pin</text>
@@ -47,9 +47,9 @@
 <line x1="560" y1="606" x2="544" y2="606" stroke="#2ca02c" stroke-width="3"/>
 <circle cx="544" cy="606" r="4.5" fill="#fff" stroke="#2ca02c" stroke-width="2.5"/>
 <text x="570" y="611" font-size="13" text-anchor="start" font-weight="bold" font-style="normal" fill="#222">14</text>
-<line x1="560" y1="642" x2="544" y2="642" stroke="#9a9a9a" stroke-width="3"/>
-<circle cx="544" cy="642" r="4.5" fill="#fff" stroke="#9a9a9a" stroke-width="2.5"/>
-<text x="570" y="647" font-size="13" text-anchor="start" font-weight="normal" font-style="normal" fill="#9a9a9a">12</text>
+<line x1="560" y1="642" x2="544" y2="642" stroke="#555555" stroke-width="3"/>
+<circle cx="544" cy="642" r="4.5" fill="#fff" stroke="#555555" stroke-width="2.5"/>
+<text x="570" y="647" font-size="13" text-anchor="start" font-weight="bold" font-style="normal" fill="#222">12</text>
 <line x1="560" y1="678" x2="544" y2="678" stroke="#222222" stroke-width="3"/>
 <circle cx="544" cy="678" r="4.5" fill="#fff" stroke="#222222" stroke-width="2.5"/>
 <text x="570" y="683" font-size="13" text-anchor="start" font-weight="bold" font-style="normal" fill="#222">GND</text>
@@ -125,7 +125,7 @@
 <line x1="860" y1="858" x2="876" y2="858" stroke="#9a9a9a" stroke-width="3"/>
 <circle cx="876" cy="858" r="4.5" fill="#fff" stroke="#9a9a9a" stroke-width="2.5"/>
 <text x="850" y="863" font-size="13" text-anchor="end" font-weight="normal" font-style="normal" fill="#9a9a9a">CLK</text>
-<text x="886" y="719" font-size="12" text-anchor="start" font-weight="normal" font-style="italic" fill="#777">on-board LED — nothing to wire</text>
+<text x="886" y="719" font-size="12" text-anchor="start" font-weight="normal" font-style="italic" fill="#777">on-board LED</text>
 <rect x="60" y="320" width="240" height="356" rx="10" fill="#f7f4fb" stroke="#4b2a63" stroke-width="2.5"/>
 <text x="72" y="308" font-size="15" text-anchor="start" font-weight="bold" font-style="normal" fill="#4b2a63">OLED + encoder panel (9-pin)</text>
 <rect x="78" y="340" width="124" height="70" rx="3" fill="#1b1f2a" stroke="#444" stroke-width="1.5"/>
@@ -173,8 +173,8 @@
 <polyline points="316,642 510,642 510,714 544,714" fill="none" stroke="#8e44ad" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <rect x="1100" y="210" width="280" height="320" rx="10" fill="#f6f2fb" stroke="#5a3d8a" stroke-width="2.5"/>
 <text x="1110" y="198" font-size="15" text-anchor="start" font-weight="bold" font-style="normal" fill="#5a3d8a">GY-PCM5102A DAC breakout</text>
-<line x1="1100" y1="250" x2="1084" y2="250" stroke="#d62728" stroke-width="3"/>
-<circle cx="1084" cy="250" r="4.5" fill="#fff" stroke="#d62728" stroke-width="2.5"/>
+<line x1="1100" y1="250" x2="1084" y2="250" stroke="#e6550d" stroke-width="3"/>
+<circle cx="1084" cy="250" r="4.5" fill="#fff" stroke="#e6550d" stroke-width="2.5"/>
 <text x="1110" y="255" font-size="13" text-anchor="start" font-weight="bold" font-style="normal" fill="#222">VIN</text>
 <line x1="1100" y1="290" x2="1084" y2="290" stroke="#222222" stroke-width="3"/>
 <circle cx="1084" cy="290" r="4.5" fill="#fff" stroke="#222222" stroke-width="2.5"/>
@@ -192,7 +192,11 @@
 <circle cx="1084" cy="450" r="4.5" fill="#fff" stroke="#9a9a9a" stroke-width="2.5"/>
 <text x="1110" y="455" font-size="13" text-anchor="start" font-weight="normal" font-style="normal" fill="#9a9a9a">SCK</text>
 <text x="1148" y="455" font-size="12" text-anchor="start" font-weight="normal" font-style="italic" fill="#777">— bridge the front jumper</text>
-<rect x="1180" y="232" width="186" height="190" rx="6" fill="#fffbe6" stroke="#c9a227" stroke-width="1.5"/>
+<line x1="1100" y1="490" x2="1084" y2="490" stroke="#555555" stroke-width="3"/>
+<circle cx="1084" cy="490" r="4.5" fill="#fff" stroke="#555555" stroke-width="2.5"/>
+<text x="1110" y="495" font-size="13" text-anchor="start" font-weight="bold" font-style="normal" fill="#222">XSMT</text>
+<text x="1158" y="495" font-size="12" text-anchor="start" font-weight="normal" font-style="normal" fill="#555">(hole 3)</text>
+<rect x="1180" y="232" width="186" height="206" rx="6" fill="#fffbe6" stroke="#c9a227" stroke-width="1.5"/>
 <text x="1192" y="254" font-size="13" text-anchor="start" font-weight="bold" font-style="normal" fill="#7a5c00">Solder jumpers</text>
 <text x="1192" y="276" font-size="12" text-anchor="start" font-weight="normal" font-style="normal" fill="#5c4500">Front:  SCK  bridged</text>
 <text x="1192" y="300" font-size="12" text-anchor="start" font-weight="normal" font-style="normal" fill="#5c4500">Back:</text>
@@ -201,11 +205,12 @@
 <text x="1212" y="344" font-size="12" text-anchor="start" font-weight="normal" font-style="normal" fill="#5c4500">2  DEMP</text>
 <text x="1300" y="344" font-size="12" text-anchor="start" font-weight="bold" font-style="normal" fill="#5c4500">→ L</text>
 <text x="1212" y="366" font-size="12" text-anchor="start" font-weight="normal" font-style="normal" fill="#5c4500">3  XSMT</text>
-<text x="1300" y="366" font-size="12" text-anchor="start" font-weight="bold" font-style="normal" fill="#b03000">→ H</text>
+<text x="1300" y="366" font-size="12" text-anchor="start" font-weight="bold" font-style="normal" fill="#b03000">→ H*</text>
 <text x="1212" y="388" font-size="12" text-anchor="start" font-weight="normal" font-style="normal" fill="#5c4500">4  FMT</text>
 <text x="1300" y="388" font-size="12" text-anchor="start" font-weight="bold" font-style="normal" fill="#5c4500">→ L</text>
-<text x="1192" y="412" font-size="11" text-anchor="start" font-weight="normal" font-style="italic" fill="#8a6d00">None set when new</text>
-<text x="1372" y="470" font-size="11" text-anchor="end" font-weight="normal" font-style="italic" fill="#777">3.5 mm jack — not used here</text>
+<text x="1192" y="410" font-size="11" text-anchor="start" font-weight="normal" font-style="italic" fill="#b03000">* open if GPIO12 is wired</text>
+<text x="1192" y="428" font-size="11" text-anchor="start" font-weight="normal" font-style="italic" fill="#8a6d00">None set when new</text>
+<text x="1372" y="472" font-size="11" text-anchor="end" font-weight="normal" font-style="italic" fill="#777">3.5 mm jack — not used here</text>
 <line x1="1160" y1="530" x2="1160" y2="546" stroke="#00838f" stroke-width="3"/>
 <circle cx="1160" cy="546" r="4.5" fill="#fff" stroke="#00838f" stroke-width="2.5"/>
 <text x="1160" y="520" font-size="13" text-anchor="middle" font-weight="bold" font-style="normal" fill="#222">L</text>
@@ -218,11 +223,12 @@
 <polyline points="876,462 900,462 900,330 1084,330" fill="none" stroke="#1f5fbf" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="876,498 930,498 930,370 1084,370" fill="none" stroke="#1f5fbf" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="876,642 960,642 960,410 1084,410" fill="none" stroke="#1f5fbf" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="544,642 530,642 530,955 985,955 985,490 1084,490" fill="none" stroke="#555555" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="9,6"/>
+<text x="760" y="948" font-size="12" text-anchor="middle" font-weight="bold" font-style="normal" fill="#555555">optional: GPIO12 → XSMT</text>
 <polyline points="316,354 322,354 322,140" fill="none" stroke="#d62728" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="544,210 530,210 530,140" fill="none" stroke="#d62728" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="322,140 1070,140 1070,250 1084,250" fill="none" stroke="#d62728" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="530" cy="140" r="5" fill="#d62728"/>
-<text x="700" y="132" font-size="13" text-anchor="middle" font-weight="bold" font-style="normal" fill="#d62728">3.3 V</text>
+<polyline points="322,140 530,140" fill="none" stroke="#d62728" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="426" y="132" font-size="13" text-anchor="middle" font-weight="bold" font-style="normal" fill="#d62728">3.3 V</text>
 <polyline points="316,390 342,390 342,112" fill="none" stroke="#222222" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="876,210 882,210 882,112" fill="none" stroke="#222222" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="342,112 1050,112 1050,290 1084,290" fill="none" stroke="#222222" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
@@ -250,9 +256,9 @@
 <rect x="1256.0" y="712" width="48" height="16" rx="2" fill="#fff" stroke="#00838f" stroke-width="2.5"/>
 <polyline points="1304.0,720 1320,720" fill="none" stroke="#00838f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="1280.0" y="706" font-size="13" text-anchor="middle" font-weight="bold" font-style="normal" fill="#00838f">560</text>
-<text x="1120" y="572" font-size="12" text-anchor="end" font-weight="normal" font-style="italic" fill="#00838f">one divider per channel,</text>
-<text x="1120" y="588" font-size="12" text-anchor="end" font-weight="normal" font-style="italic" fill="#00838f">≈ 0.5 Vrms to the amp</text>
-<rect x="1060" y="860" width="300" height="250" rx="10" fill="#fbf3f3" stroke="#7a2e2e" stroke-width="2.5"/>
+<text x="1146" y="572" font-size="12" text-anchor="end" font-weight="normal" font-style="italic" fill="#00838f">one divider per channel,</text>
+<text x="1146" y="588" font-size="12" text-anchor="end" font-weight="normal" font-style="italic" fill="#00838f">≈ 0.4 Vrms to the amp</text>
+<rect x="1060" y="860" width="300" height="270" rx="10" fill="#fbf3f3" stroke="#7a2e2e" stroke-width="2.5"/>
 <text x="1080" y="960" font-size="20" text-anchor="start" font-weight="bold" font-style="normal" fill="#7a2e2e">TDA7379</text>
 <text x="1080" y="982" font-size="15" text-anchor="start" font-weight="normal" font-style="normal" fill="#7a2e2e">amplifier</text>
 <line x1="1160" y1="860" x2="1160" y2="844" stroke="#00838f" stroke-width="3"/>
@@ -264,66 +270,69 @@
 <line x1="1320" y1="860" x2="1320" y2="844" stroke="#00838f" stroke-width="3"/>
 <circle cx="1320" cy="844" r="4.5" fill="#fff" stroke="#00838f" stroke-width="2.5"/>
 <text x="1320" y="882" font-size="13" text-anchor="middle" font-weight="bold" font-style="normal" fill="#222">R</text>
-<line x1="1060" y1="1030" x2="1044" y2="1030" stroke="#8c1515" stroke-width="3"/>
-<circle cx="1044" cy="1030" r="4.5" fill="#fff" stroke="#8c1515" stroke-width="2.5"/>
-<text x="1070" y="1035" font-size="13" text-anchor="start" font-weight="bold" font-style="normal" fill="#222">VCC +</text>
-<line x1="1060" y1="1070" x2="1044" y2="1070" stroke="#222222" stroke-width="3"/>
-<circle cx="1044" cy="1070" r="4.5" fill="#fff" stroke="#222222" stroke-width="2.5"/>
-<text x="1070" y="1075" font-size="13" text-anchor="start" font-weight="bold" font-style="normal" fill="#222">VCC −</text>
-<line x1="1110" y1="1110" x2="1110" y2="1126" stroke="#555" stroke-width="3"/>
-<circle cx="1110" cy="1126" r="4.5" fill="#fff" stroke="#555" stroke-width="2.5"/>
-<text x="1110" y="1100" font-size="13" text-anchor="middle" font-weight="bold" font-style="normal" fill="#222">L+</text>
-<line x1="1160" y1="1110" x2="1160" y2="1126" stroke="#555" stroke-width="3"/>
-<circle cx="1160" cy="1126" r="4.5" fill="#fff" stroke="#555" stroke-width="2.5"/>
-<text x="1160" y="1100" font-size="13" text-anchor="middle" font-weight="bold" font-style="normal" fill="#222">L−</text>
-<line x1="1260" y1="1110" x2="1260" y2="1126" stroke="#555" stroke-width="3"/>
-<circle cx="1260" cy="1126" r="4.5" fill="#fff" stroke="#555" stroke-width="2.5"/>
-<text x="1260" y="1100" font-size="13" text-anchor="middle" font-weight="bold" font-style="normal" fill="#222">R+</text>
-<line x1="1310" y1="1110" x2="1310" y2="1126" stroke="#555" stroke-width="3"/>
-<circle cx="1310" cy="1126" r="4.5" fill="#fff" stroke="#555" stroke-width="2.5"/>
-<text x="1310" y="1100" font-size="13" text-anchor="middle" font-weight="bold" font-style="normal" fill="#222">R−</text>
-<rect x="1109" y="1160" width="52" height="34" fill="#eee" stroke="#444" stroke-width="2"/>
-<polygon points="1109,1194 1161,1194 1179,1222 1091,1222" fill="#ddd" stroke="#444" stroke-width="2"/>
-<text x="1135" y="1242" font-size="13" text-anchor="middle" font-weight="bold" font-style="normal" fill="#222">Left speaker</text>
-<rect x="1259" y="1160" width="52" height="34" fill="#eee" stroke="#444" stroke-width="2"/>
-<polygon points="1259,1194 1311,1194 1329,1222 1241,1222" fill="#ddd" stroke="#444" stroke-width="2"/>
-<text x="1285" y="1242" font-size="13" text-anchor="middle" font-weight="bold" font-style="normal" fill="#222">Right speaker</text>
-<polyline points="1110,1126 1110,1142 1122,1142 1122,1160" fill="none" stroke="#555" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="1160,1126 1160,1142 1148,1142 1148,1160" fill="none" stroke="#555" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="1260,1126 1260,1142 1272,1142 1272,1160" fill="none" stroke="#555" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="1310,1126 1310,1142 1298,1142 1298,1160" fill="none" stroke="#555" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="1210" y="1276" font-size="12" text-anchor="middle" font-weight="bold" font-style="normal" fill="#b00020">Bridged outputs: never connect a speaker</text>
-<text x="1210" y="1292" font-size="12" text-anchor="middle" font-weight="bold" font-style="normal" fill="#b00020">terminal to ground or to the other channel.</text>
-<rect x="600" y="990" width="120" height="112" rx="8" fill="#f3f3f3" stroke="#444" stroke-width="2.5"/>
-<text x="660.0" y="980" font-size="14" text-anchor="middle" font-weight="bold" font-style="normal" fill="#222">12 V DC supply</text>
-<text x="660.0" y="1125" font-size="12" text-anchor="middle" font-weight="normal" font-style="normal" fill="#555">2 A or more with the amplifier</text>
-<circle cx="660.0" cy="1030" r="9" fill="#fff" stroke="#8c1515" stroke-width="3"/>
-<text x="676.0" y="1020" font-size="12" text-anchor="start" font-weight="bold" font-style="normal" fill="#8c1515">+12V</text>
-<circle cx="660.0" cy="1070" r="9" fill="#fff" stroke="#222222" stroke-width="3"/>
-<text x="676.0" y="1060" font-size="12" text-anchor="start" font-weight="bold" font-style="normal" fill="#222222">0 V</text>
-<rect x="300" y="1000" width="180" height="100" rx="8" fill="#f2f7f2" stroke="#2e5d34" stroke-width="2.5"/>
-<text x="390.0" y="1122" font-size="14" text-anchor="middle" font-weight="bold" font-style="normal" fill="#2e5d34">12 V → 5 V buck</text>
-<line x1="480" y1="1030" x2="496" y2="1030" stroke="#8c1515" stroke-width="3"/>
-<circle cx="496" cy="1030" r="4.5" fill="#fff" stroke="#8c1515" stroke-width="2.5"/>
-<text x="470" y="1035" font-size="13" text-anchor="end" font-weight="bold" font-style="normal" fill="#222">IN+</text>
-<line x1="480" y1="1070" x2="496" y2="1070" stroke="#222222" stroke-width="3"/>
-<circle cx="496" cy="1070" r="4.5" fill="#fff" stroke="#222222" stroke-width="2.5"/>
-<text x="470" y="1075" font-size="13" text-anchor="end" font-weight="bold" font-style="normal" fill="#222">IN−</text>
-<line x1="360" y1="1000" x2="360" y2="984" stroke="#222222" stroke-width="3"/>
-<circle cx="360" cy="984" r="4.5" fill="#fff" stroke="#222222" stroke-width="2.5"/>
-<text x="360" y="1022" font-size="12" text-anchor="middle" font-weight="bold" font-style="normal" fill="#222">OUT−</text>
-<line x1="420" y1="1000" x2="420" y2="984" stroke="#e6550d" stroke-width="3"/>
-<circle cx="420" cy="984" r="4.5" fill="#fff" stroke="#e6550d" stroke-width="2.5"/>
-<text x="420" y="1022" font-size="12" text-anchor="middle" font-weight="bold" font-style="normal" fill="#222">OUT+</text>
-<polyline points="496,1030 651.0,1030" fill="none" stroke="#8c1515" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="669.0,1030 1044,1030" fill="none" stroke="#8c1515" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="496,1070 651.0,1070" fill="none" stroke="#222222" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="669.0,1070 1044,1070" fill="none" stroke="#222222" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="860" y="1022" font-size="13" text-anchor="middle" font-weight="bold" font-style="normal" fill="#8c1515">12 V</text>
-<polyline points="420,984 420,858 544,858" fill="none" stroke="#e6550d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="1060" y1="1050" x2="1044" y2="1050" stroke="#8c1515" stroke-width="3"/>
+<circle cx="1044" cy="1050" r="4.5" fill="#fff" stroke="#8c1515" stroke-width="2.5"/>
+<text x="1070" y="1055" font-size="13" text-anchor="start" font-weight="bold" font-style="normal" fill="#222">VCC +</text>
+<line x1="1060" y1="1090" x2="1044" y2="1090" stroke="#222222" stroke-width="3"/>
+<circle cx="1044" cy="1090" r="4.5" fill="#fff" stroke="#222222" stroke-width="2.5"/>
+<text x="1070" y="1095" font-size="13" text-anchor="start" font-weight="bold" font-style="normal" fill="#222">VCC −</text>
+<line x1="1110" y1="1130" x2="1110" y2="1146" stroke="#555" stroke-width="3"/>
+<circle cx="1110" cy="1146" r="4.5" fill="#fff" stroke="#555" stroke-width="2.5"/>
+<text x="1110" y="1120" font-size="13" text-anchor="middle" font-weight="bold" font-style="normal" fill="#222">L+</text>
+<line x1="1160" y1="1130" x2="1160" y2="1146" stroke="#555" stroke-width="3"/>
+<circle cx="1160" cy="1146" r="4.5" fill="#fff" stroke="#555" stroke-width="2.5"/>
+<text x="1160" y="1120" font-size="13" text-anchor="middle" font-weight="bold" font-style="normal" fill="#222">L−</text>
+<line x1="1260" y1="1130" x2="1260" y2="1146" stroke="#555" stroke-width="3"/>
+<circle cx="1260" cy="1146" r="4.5" fill="#fff" stroke="#555" stroke-width="2.5"/>
+<text x="1260" y="1120" font-size="13" text-anchor="middle" font-weight="bold" font-style="normal" fill="#222">R+</text>
+<line x1="1310" y1="1130" x2="1310" y2="1146" stroke="#555" stroke-width="3"/>
+<circle cx="1310" cy="1146" r="4.5" fill="#fff" stroke="#555" stroke-width="2.5"/>
+<text x="1310" y="1120" font-size="13" text-anchor="middle" font-weight="bold" font-style="normal" fill="#222">R−</text>
+<rect x="1109" y="1180" width="52" height="34" fill="#eee" stroke="#444" stroke-width="2"/>
+<polygon points="1109,1214 1161,1214 1179,1242 1091,1242" fill="#ddd" stroke="#444" stroke-width="2"/>
+<text x="1135" y="1262" font-size="13" text-anchor="middle" font-weight="bold" font-style="normal" fill="#222">Left speaker</text>
+<rect x="1259" y="1180" width="52" height="34" fill="#eee" stroke="#444" stroke-width="2"/>
+<polygon points="1259,1214 1311,1214 1329,1242 1241,1242" fill="#ddd" stroke="#444" stroke-width="2"/>
+<text x="1285" y="1262" font-size="13" text-anchor="middle" font-weight="bold" font-style="normal" fill="#222">Right speaker</text>
+<polyline points="1110,1146 1110,1162 1122,1162 1122,1180" fill="none" stroke="#555" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1160,1146 1160,1162 1148,1162 1148,1180" fill="none" stroke="#555" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1260,1146 1260,1162 1272,1162 1272,1180" fill="none" stroke="#555" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1310,1146 1310,1162 1298,1162 1298,1180" fill="none" stroke="#555" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1210" y="1298" font-size="12" text-anchor="middle" font-weight="bold" font-style="normal" fill="#b00020">Bridged outputs: never connect a speaker</text>
+<text x="1210" y="1314" font-size="12" text-anchor="middle" font-weight="bold" font-style="normal" fill="#b00020">terminal to ground or to the other channel.</text>
+<rect x="600" y="1010" width="120" height="112" rx="8" fill="#f3f3f3" stroke="#444" stroke-width="2.5"/>
+<text x="660.0" y="1030" font-size="13" text-anchor="middle" font-weight="bold" font-style="normal" fill="#222">12 V supply</text>
+<text x="660.0" y="1145" font-size="12" text-anchor="middle" font-weight="normal" font-style="normal" fill="#555">2 A or more with the amplifier</text>
+<circle cx="660.0" cy="1050" r="9" fill="#fff" stroke="#8c1515" stroke-width="3"/>
+<text x="660.0" y="1073" font-size="11" text-anchor="middle" font-weight="bold" font-style="normal" fill="#8c1515">+12V</text>
+<circle cx="660.0" cy="1090" r="9" fill="#fff" stroke="#222222" stroke-width="3"/>
+<text x="660.0" y="1113" font-size="11" text-anchor="middle" font-weight="bold" font-style="normal" fill="#222222">0 V</text>
+<rect x="300" y="1020" width="180" height="100" rx="8" fill="#f2f7f2" stroke="#2e5d34" stroke-width="2.5"/>
+<text x="390.0" y="1142" font-size="14" text-anchor="middle" font-weight="bold" font-style="normal" fill="#2e5d34">12 V → 5 V buck</text>
+<line x1="480" y1="1050" x2="496" y2="1050" stroke="#8c1515" stroke-width="3"/>
+<circle cx="496" cy="1050" r="4.5" fill="#fff" stroke="#8c1515" stroke-width="2.5"/>
+<text x="470" y="1055" font-size="13" text-anchor="end" font-weight="bold" font-style="normal" fill="#222">IN+</text>
+<line x1="480" y1="1090" x2="496" y2="1090" stroke="#222222" stroke-width="3"/>
+<circle cx="496" cy="1090" r="4.5" fill="#fff" stroke="#222222" stroke-width="2.5"/>
+<text x="470" y="1095" font-size="13" text-anchor="end" font-weight="bold" font-style="normal" fill="#222">IN−</text>
+<line x1="360" y1="1020" x2="360" y2="1004" stroke="#222222" stroke-width="3"/>
+<circle cx="360" cy="1004" r="4.5" fill="#fff" stroke="#222222" stroke-width="2.5"/>
+<text x="360" y="1042" font-size="12" text-anchor="middle" font-weight="bold" font-style="normal" fill="#222">OUT−</text>
+<line x1="420" y1="1020" x2="420" y2="1004" stroke="#e6550d" stroke-width="3"/>
+<circle cx="420" cy="1004" r="4.5" fill="#fff" stroke="#e6550d" stroke-width="2.5"/>
+<text x="420" y="1042" font-size="12" text-anchor="middle" font-weight="bold" font-style="normal" fill="#222">OUT+</text>
+<polyline points="496,1050 651.0,1050" fill="none" stroke="#8c1515" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="669.0,1050 1044,1050" fill="none" stroke="#8c1515" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="496,1090 651.0,1090" fill="none" stroke="#222222" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="669.0,1090 1044,1090" fill="none" stroke="#222222" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="860" y="1042" font-size="13" text-anchor="middle" font-weight="bold" font-style="normal" fill="#8c1515">12 V</text>
+<polyline points="420,1004 420,858 544,858" fill="none" stroke="#e6550d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="420,988 22,988 22,88 1076,88 1076,250 1084,250" fill="none" stroke="#e6550d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="420" cy="988" r="5" fill="#e6550d"/>
+<text x="200" y="104" font-size="13" text-anchor="middle" font-weight="bold" font-style="normal" fill="#e6550d">5 V to the DAC</text>
 <text x="428" y="850" font-size="13" text-anchor="start" font-weight="bold" font-style="normal" fill="#e6550d">5 V</text>
-<polyline points="360,984 360,678 544,678" fill="none" stroke="#222222" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<rect x="40" y="728" width="252" height="228" rx="6" fill="#fafafa" stroke="#bbb" stroke-width="1.5"/>
+<polyline points="360,1004 360,678 544,678" fill="none" stroke="#222222" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="40" y="728" width="252" height="248" rx="6" fill="#fafafa" stroke="#bbb" stroke-width="1.5"/>
 <text x="54" y="752" font-size="14" text-anchor="start" font-weight="bold" font-style="normal" fill="#222">Key</text>
 <polyline points="56,772 96,772" fill="none" stroke="#d62728" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="106" y="776" font-size="13" text-anchor="start" font-weight="normal" font-style="normal" fill="#222">3.3 V</text>
@@ -341,20 +350,25 @@
 <text x="106" y="896" font-size="13" text-anchor="start" font-weight="normal" font-style="normal" fill="#222">Buttons and encoder</text>
 <polyline points="56,912 96,912" fill="none" stroke="#00838f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="106" y="916" font-size="13" text-anchor="start" font-weight="normal" font-style="normal" fill="#222">Analog audio</text>
-<circle cx="76" cy="936" r="5" fill="#222"/>
-<text x="106" y="940" font-size="12" text-anchor="start" font-weight="normal" font-style="normal" fill="#555">joined; crossings are not</text>
-<rect x="40" y="984" width="240" height="250" rx="6" fill="#fafafa" stroke="#bbb" stroke-width="1.5"/>
-<text x="54" y="1008" font-size="14" text-anchor="start" font-weight="bold" font-style="normal" fill="#222">Notes</text>
-<text x="54" y="1034" font-size="12" text-anchor="start" font-weight="normal" font-style="normal" fill="#444">Pin order is the common 38-pin</text>
-<text x="54" y="1050" font-size="12" text-anchor="start" font-weight="normal" font-style="normal" fill="#444">DevKit; check your board's labels.</text>
-<text x="54" y="1066" font-size="12" text-anchor="start" font-weight="normal" font-style="normal" fill="#444"></text>
-<text x="54" y="1082" font-size="12" text-anchor="start" font-weight="normal" font-style="normal" fill="#444">The simplest build skips the buck</text>
-<text x="54" y="1098" font-size="12" text-anchor="start" font-weight="normal" font-style="normal" fill="#444">and amp: power the DevKit from USB</text>
-<text x="54" y="1114" font-size="12" text-anchor="start" font-weight="normal" font-style="normal" fill="#444">and use the DAC's 3.5 mm jack.</text>
-<text x="54" y="1130" font-size="12" text-anchor="start" font-weight="normal" font-style="normal" fill="#444"></text>
-<text x="54" y="1146" font-size="12" text-anchor="start" font-weight="normal" font-style="normal" fill="#444">Optional RGB LED: GPIO21 to</text>
-<text x="54" y="1162" font-size="12" text-anchor="start" font-weight="normal" font-style="normal" fill="#444">WS2812B DIN, powered from 5 V.</text>
-<text x="54" y="1178" font-size="12" text-anchor="start" font-weight="normal" font-style="normal" fill="#444"></text>
-<text x="54" y="1194" font-size="12" text-anchor="start" font-weight="normal" font-style="normal" fill="#444">XSMT soft mute on GPIO12: see the</text>
-<text x="54" y="1210" font-size="12" text-anchor="start" font-weight="normal" font-style="normal" fill="#444">README first (jumper 3 open).</text>
-<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTozZmFmOTljZi00ZWM2LTQ0MDgtYTRlZC04NTc3NWQ1MGFjMGUAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaFf+OEsQ65Gaute9Lqu8y8IAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpkZTE3NmQzYS0zOGE3LTQ1OTQtYTUzMC04ZjgyMGE2YjBiODZscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNofo08A8x+7OwoAqubSCHwhgAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggWi8FB0uLvZC/oWmk2RCMUO8vOL16lx47M06vntXjHDGkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaJ7BIJZk69v+DV26XhojJJEAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIL6UIOcrREbxedqdfIXK0iUFzNlQEPzpNBFUo2ycZW4PZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GZcDZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjNmYWY5OWNmLTRlYzYtNDQwOC1hNGVkLTg1Nzc1ZDUwYWMwZS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmJhY2ViMzMwLWUxZWMtNDg4Ni1iNzg2LTg3OTIyZmZhMDkxN3JjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCBaLwUHS4u9kL+haaTZEIxQ7y84vXqXHjszTq+e1eMcMaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggJ8frxPe/xPWlrZIPZEE5Rr1eYqOQcnxJTYjY1NTyyY+iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggXS8NwBrbmi/zMnrPL3MPfNyq40lyC3rXvBT7hA/o0nV0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQJHmXgGlOuJpcy16ydAPT9jkSCW58o9/CX4lAc0a032rdUmPVyDytlOvIVwkFbYenXUCJIc6JpJjVVy5QE6Sipc=</c2pa:manifest></metadata></svg>
+<polyline points="56,932 96,932" fill="none" stroke="#555555" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="9,6"/>
+<text x="106" y="936" font-size="13" text-anchor="start" font-weight="normal" font-style="normal" fill="#222">Optional</text>
+<circle cx="76" cy="956" r="5" fill="#222"/>
+<text x="106" y="960" font-size="12" text-anchor="start" font-weight="normal" font-style="normal" fill="#555">joined; crossings are not</text>
+<rect x="40" y="1000" width="240" height="300" rx="6" fill="#fafafa" stroke="#bbb" stroke-width="1.5"/>
+<text x="54" y="1024" font-size="14" text-anchor="start" font-weight="bold" font-style="normal" fill="#222">Notes</text>
+<text x="54" y="1050" font-size="12" text-anchor="start" font-weight="normal" font-style="normal" fill="#444">Pin order is the common 38-pin</text>
+<text x="54" y="1066" font-size="12" text-anchor="start" font-weight="normal" font-style="normal" fill="#444">DevKit; check your board's labels.</text>
+<text x="54" y="1082" font-size="12" text-anchor="start" font-weight="normal" font-style="normal" fill="#444"></text>
+<text x="54" y="1098" font-size="12" text-anchor="start" font-weight="normal" font-style="normal" fill="#444">The simplest build skips the buck</text>
+<text x="54" y="1114" font-size="12" text-anchor="start" font-weight="normal" font-style="normal" fill="#444">and amp: power the DevKit from USB,</text>
+<text x="54" y="1130" font-size="12" text-anchor="start" font-weight="normal" font-style="normal" fill="#444">feed the DAC's VIN from the DevKit's</text>
+<text x="54" y="1146" font-size="12" text-anchor="start" font-weight="normal" font-style="normal" fill="#444">5V pin and use the DAC's 3.5 mm jack.</text>
+<text x="54" y="1162" font-size="12" text-anchor="start" font-weight="normal" font-style="normal" fill="#444"></text>
+<text x="54" y="1178" font-size="12" text-anchor="start" font-weight="normal" font-style="normal" fill="#444">Optional RGB LED: GPIO21 to</text>
+<text x="54" y="1194" font-size="12" text-anchor="start" font-weight="normal" font-style="normal" fill="#444">WS2812B DIN, powered from 5 V.</text>
+<text x="54" y="1210" font-size="12" text-anchor="start" font-weight="normal" font-style="normal" fill="#444"></text>
+<text x="54" y="1226" font-size="12" text-anchor="start" font-weight="normal" font-style="normal" fill="#444">GPIO12 to XSMT (dashed) gives a</text>
+<text x="54" y="1242" font-size="12" text-anchor="start" font-weight="normal" font-style="normal" fill="#444">pop-free start. Jumper 3 must then</text>
+<text x="54" y="1258" font-size="12" text-anchor="start" font-weight="normal" font-style="normal" fill="#444">be OPEN - never on H, or the</text>
+<text x="54" y="1274" font-size="12" text-anchor="start" font-weight="normal" font-style="normal" fill="#444">ESP32 will not boot.</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpjMzVhZmRkYS1jOGRiLTQ0ZmItOTJlNy1jMGE4ZDJlMzQ3NzYAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaLhs9LZ9Yz1rMKyZOlhFFU0AAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo2MzgzNTc0Ny01NjczLTRmOGQtYjExYy0xYmUxY2Q3ZjQzMzJscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNosxDY0sdPFjM3DV3tgr1RgwAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggPzhOwyjJSrHUeInmIvl7gsMpI726PpoFaCfCgZQ8bjykZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaFHo23xOJA9h5KrBDCg5Ah0AAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIJ/pUH3+3U+3BL0+RLXIPGBgXA7G3F1vZoaQ0OIiCxZ5ZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GZ5YZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmMzNWFmZGRhLWM4ZGItNDRmYi05MmU3LWMwYThkMmUzNDc3Ni9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjdiYWI3YWFlLTZkOWEtNDU1NS1iYzhiLTcyYzA0ZjU4ZjYwZnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCA/OE7DKMlKsdR4ieYi+XuCwykjvbo+mgVoJ8KBlDxuPKJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggqnnOU+uvoKgZmTBn83OlWkXoRY+kxk777qTfcpHHCb2iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFgg4z7SOugblxE8ZlcP1qDOo9OxG6liFviN0FHzwXt9NhF0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQNfBmR2ztf6x/b3K/k96HnL0gyjMyFqCfdrnatEs0ScEAQeAEf2GfUiO6YE8gswICU1S0cPa+PkGcieV7Nk28tQ=</c2pa:manifest></metadata></svg>

@@ -69,7 +69,7 @@ board was designed around these modules rather than the other way round.
 | | Modules | Dedicated PCB |
 |---|---|---|
 | Parts | 3 modules, 4 resistors, and 5 solder jumpers on the DAC | 70 placements, 0.65 mm pitch TSSOP |
-| Audio quality | Good; everything shares one 3.3 V rail | Better; separate analog, digital and controller rails |
+| Audio quality | Good; the DAC module regulates its own 3.3 V from 5 V | Better; separate analog, digital and controller rails |
 | Flashing | USB-C, plug in and go | 3.3 V USB-serial adapter, manual BOOT/EN for the first flash |
 | Best for | Trying it out, or a one-off | A tidy build in a case |
 
@@ -101,9 +101,11 @@ no wiring at all. A WROVER-based board with PSRAM gives the firmware a 256 KB
 stream buffer instead of 32 KB.
 
 **GY-PCM5102A DAC breakout** (the purple one). Carries the PCM5102A, its
-decoupling and charge-pump capacitors, a 3.5 mm line-out jack and `L`/`G`/`R`
-pads. Header pins are `VIN`, `GND`, `LCK`, `DIN`, `BCK`, `SCK`, and the four
-holes numbered 1–4 below them are the FLT, DEMP, XSMT and FMT mode pins.
+decoupling and charge-pump capacitors, two 3.3 V regulators fed from `VIN` (one
+for the analog side, one for the charge pump and logic), a 470 Ω resistor in
+series with each output, a 3.5 mm line-out jack and `L`/`G`/`R` pads. Header
+pins are `VIN`, `GND`, `LCK`, `DIN`, `BCK`, `SCK`, and the four holes numbered
+1–4 below them are the FLT, DEMP, XSMT and FMT mode pins.
 
 **This module will not work as it comes out of the bag.** It ships with every
 jumper open, and five of them have to be set before it makes a sound — one on
@@ -192,9 +194,16 @@ below list the same connections. Everything is a direct pin-to-pin connection.
 | GPIO4 | `BCK` | I2S bit clock |
 | GPIO19 | `LCK` | I2S word clock |
 | GPIO18 | `DIN` | I2S data |
-| 3V3 | `VIN` | |
+| 5V | `VIN` | 5 V, not 3.3 V — see below |
 | GND | `GND` | |
 | GND | `SCK` | Only if you did not bridge the front-side SCK jumper — see above |
+
+**Feed the DAC module 5 V.** It will run from anything between 3.3 V and 5 V,
+but its two on-board regulators only regulate with headroom: from 3.3 V they
+simply pass the ESP32's rail through, noise and all. From 5 V they give the DAC
+its own clean 3.3 V, the module-build equivalent of `U1`/`U4` on the dedicated
+board. The I2S inputs stay 3.3 V logic either way. In the 12 V build, take the
+5 V from the buck module's output; on USB power, from the DevKit's `5V` pin.
 
 **Front panel — OLED + encoder module**
 
@@ -216,6 +225,7 @@ below list the same connections. Everything is a direct pin-to-pin connection.
 |--------|----|------|
 | GPIO2 | — | Status LED; already on the DevKit, nothing to wire |
 | GPIO21 | WS2812B `DIN` | RGB transport indicator. Omit it and the firmware simply drives a pin nothing is listening to |
+| GPIO12 | DAC hole 3 (`XSMT`) | Soft mute, for a pop-free start (dashed in the diagram). **Jumper 3 must then be open**, never on `H` — see [Back: set the four mode jumpers](#back-set-the-four-mode-jumpers) |
 
 ### External components
 
@@ -247,12 +257,12 @@ externally, one per channel:
 | Series | 1.8 kΩ | Each channel |
 | Shunt to ground | 560 Ω | Each channel |
 
-That divides by 560 / (1800 + 560) ≈ 0.24, about **−12.5 dB**, bringing full
-scale down to roughly **0.5 Vrms** with a source impedance of about 450 Ω —
-the same resistors as `R9`/`R12` and `R10`/`R11` on the dedicated board, where
-the 470 Ω filter resistor in front of them takes the level down a little
-further, to about 0.4 Vrms. Any pair in the
-same ratio works; 2.2 kΩ and 680 Ω is the obvious alternative.
+The module's own 470 Ω output resistor sits in series with the 1.8 kΩ, so
+the divider works out at 560 / (470 + 1800 + 560) ≈ 0.2, about **−14 dB**.
+That brings full scale down to roughly **0.4 Vrms** with a source impedance of
+about 450 Ω — the same resistors, and the same level, as `R2`/`R9`/`R12` and
+`R3`/`R10`/`R11` on the dedicated board. Any pair in the same ratio works;
+2.2 kΩ and 680 Ω is the obvious alternative.
 
 Take the signal from the module's `L` and `R` pads rather than the 3.5 mm jack,
 keep the ground of the divider common with the module's `G` pads, and run the
@@ -266,9 +276,9 @@ tap out to your amplifier or socket.
 | Active speakers / hi-fi line input | Usable, but hot: you will be working in the bottom few steps of both volume controls, and the top of the radio's range will be unpleasant |
 | Headphones direct | Do not. The PCM5102A is not a headphone driver, with or without the divider |
 
-The dedicated board also puts a 470 Ω / 2.2 nF reconstruction filter ahead of
-the divider. The breakout has its own output network, so there is nothing to
-add there — the divider is about level, not filtering.
+The dedicated board puts a 470 Ω / 2.2 nF reconstruction filter ahead of the
+divider. The breakout has its own output network, including that 470 Ω, so
+there is nothing to add there — the divider is about level, not filtering.
 
 ### Power, and driving real speakers
 
@@ -292,8 +302,8 @@ For a self-contained radio with its own speakers, run the whole thing from one
 **Buck converter.** A small fixed 5 V synchronous step-down module — input
 `+`/`−` at one end, output `+`/`−` at the other. Anything rated 1 A or more is
 ample. Its 5 V output goes to the DevKit's `5V` pin, which is an input as well
-as an output. This is the module equivalent of U5 and L1 on the dedicated
-board.
+as an output, and to the DAC module's `VIN`. This is the module equivalent of
+U5 and L1 on the dedicated board.
 
 **TDA7379 amplifier.** A stereo bridge-tied amplifier that runs directly from
 the same 12 V, so no second supply is needed. Its `L`/`GND`/`R` pads take the
