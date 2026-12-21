@@ -77,13 +77,14 @@ request that has not fired yet.
 | BCLK | 4 |
 | LRC (WSEL) | 19 |
 | DOUT | 18 |
-| XSMT (soft mute) | 32 |
+| XSMT (soft mute) | 12 |
 
 Connected to an on-board PCM5102A DAC. Its SCK pin is grounded, so the DAC
-derives its clock internally and the ESP32 sends no master clock. XSMT is pulled
-to ground by a 10k resistor, so the DAC comes up muted;
-`initializeAudioOutput()` drives GPIO 32 high to release the mute before the
-startup jingle plays.
+derives its clock internally and the ESP32 sends no master clock. XSMT is held
+at ground by GPIO12's internal pull-down (there is no external resistor), so
+the DAC comes up muted; `initializeAudioOutput()` drives GPIO 12 high to
+release the mute before the startup jingle plays. GPIO12 is the flash-voltage
+strapping pin and must never be pulled high at power-on.
 
 ## Display and Menu System
 
@@ -101,12 +102,13 @@ startup jingle plays.
 | Encoder DT | 33 | Direction sense |
 | Encoder SW | 26 | Click to select |
 | Confirm | 13 | Play/confirm action |
-| Back | 35 | Navigate back |
+| Back | 32 | Navigate back |
 
 The encoder, the buttons and the display's I2C bus all arrive on one connector
-(SV1). GPIO 35 is input only and has no internal pull-up, so the back button is
-pulled up by a resistor on the board; `MenuSystem::begin()` checks for a pin
-number of 34 or above and configures it as plain `INPUT`.
+(SV1). Every button uses the ESP32's internal pull-up. `MenuSystem::begin()`
+still checks for a pin number of 34 or above and configures such a pin as plain
+`INPUT`, since GPIO 34-39 are input only with no pull-up; none of the current
+assignments needs it.
 
 ### Menu Hierarchy
 

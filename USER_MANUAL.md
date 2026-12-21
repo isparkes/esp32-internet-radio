@@ -627,8 +627,8 @@ shows the networks. A reload does the same thing. Remember that the radio is
 
 Every switch on SV1 works by pulling its pin to ground, so the usual fault is a
 missing ground wire on pin 8. If the encoder counts backwards, swap pins 5 and
-6. If only the **Back** button is dead, check pin 7 — that one input depends on
-a pull-up resistor on the board and is the most sensitive to a bad joint.
+6. If only one button is dead, check its own pin on SV1 (Back is pin 7,
+Confirm pin 1) and its solder joint at the panel.
 
 ### An info page disappears before you can read it
 

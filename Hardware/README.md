@@ -67,7 +67,7 @@ The local footprint library is declared in `fp-lib-table` as
    │                  │  BCK     │                             │       │
    │           GPIO21 ├──────────┼─────────────────────────────┘       │
    │                  │  LRCK    │                                     │
-   │           GPIO2  ├──▶ D5    │  DIN     XSMT ◀── GPIO32 (10k pd)   │
+   │           GPIO2  ├──▶ D5    │  DIN     XSMT ◀── GPIO12 (pd)       │
    └───┬─────────┬────┘  status  └──────────────┬──────────────────────┘
        │         │       LED                    │ OUTL / OUTR
        │         │                       ┌──────▼──────────────────┐
@@ -174,24 +174,23 @@ Reset and boot:
   **no USB interface and no auto-reset circuit** on the board, so the first
   flash is a manual operation — see §8.
 
-`R13` (10 kΩ) pulls `BTN_BACK` up to `3V3ESP`. This is not optional: the back
-button is on GPIO35, which is input-only and has no internal pull-up.
-`MenuSystem::begin()` recognises pin numbers of 34 and above and configures
-them as plain `INPUT` for exactly this reason. The confirm button and the
-encoder use the ESP32's internal pull-ups.
+The back button is on GPIO32, and like the confirm button and the encoder it
+uses the ESP32's internal pull-up, so none of the SV1 inputs has an external
+resistor. If a button ever proves noisy on a long cable to the front panel, a
+100 nF capacitor from that line to GND at the panel end is the simplest cure.
 
 ### ESP32 pin usage
 
 | Module pad | GPIO | Net | Function |
 |-----------|------|-----|----------|
 | 3 | EN | `EN` | Reset, pulled up by R7 |
-| 7 | 35 | `BTN_BACK` | Back button (input only, R13 pull-up) |
-| 8 | 32 | `XSMT` | DAC soft mute |
+| 8 | 32 | `BTN_BACK` | Back button (internal pull-up) |
 | 9 | 33 | `ENC_B` | Encoder B |
 | 10 | 25 | `ENC_A` | Encoder A |
 | 11 | 26 | `ENC_BTN` | Encoder push |
 | 12 | 27 | `SCL` | I2C clock |
 | 13 | 14 | `SDA` | I2C data |
+| 14 | 12 | `XSMT` | DAC soft mute (internal pull-down; strapping pin, never pull high) |
 | 16 | 13 | `BTN_CONF` | Confirm button |
 | 24 | 2 | `BUILTIN_LED` | Status LED D5 |
 | 25 | 0 | `BOOT` | Boot select, TP2 |
@@ -203,7 +202,7 @@ encoder use the ESP32's internal pull-ups.
 | 35 | 1 | `TXD` | UART0 transmit |
 
 Everything else on the module — including the flash pins on pads 17–22 — is
-left unconnected. GPIO12, GPIO15, GPIO16, GPIO17, GPIO5, GPIO22, GPIO23 and
+left unconnected. GPIO35, GPIO15, GPIO16, GPIO17, GPIO5, GPIO22, GPIO23 and
 GPIO34 are free, and brought nowhere, if you want to extend the design.
 
 ---
@@ -219,12 +218,15 @@ registers — its mode pins are simply strapped:
 | 11 | FLT | GND | Normal latency filter |
 | 12 | SCK | GND | **No external master clock** — the internal PLL derives everything from BCK |
 | 16 | FMT | GND | I2S format |
-| 17 | XSMT | GPIO32, 10 kΩ to GND | Soft mute, pulled down so the DAC comes up muted |
+| 17 | XSMT | GPIO12 (internal pull-down) | Soft mute, pulled down so the DAC comes up muted |
 
 Grounding SCK is what lets the ESP32 drive the DAC with three wires instead of
-four. The 10 kΩ pull-down on XSMT means the DAC is silent from power-on until
-`initializeAudioOutput()` drives GPIO32 high, which keeps the boot-time noise
-off the output.
+four. GPIO12's internal pull-down, which is on from reset, holds XSMT low, so the
+DAC is silent from power-on until `initializeAudioOutput()` drives GPIO12 high;
+that keeps the boot-time noise off the output. XSMT has no internal pull of
+its own (it is a plain Schmitt-trigger input), so GPIO12 is what defines it;
+no external resistor is needed. GPIO12 is the flash-voltage strapping pin, so
+nothing may pull XSMT high at power-on.
 
 `C12` (2.2 µF) is the charge-pump flying capacitor across CAPP/CAPM, and `C10`
 (2.2 µF) holds the negative rail it generates at VNEG. `C16`/`C18` decouple the
@@ -349,7 +351,7 @@ See [§2.1](#21-input).
 
 ## 7. Bill of materials
 
-72 placements, of which 4 are mounting holes and 11 are test pads.
+70 placements, of which 4 are mounting holes and 11 are test pads.
 
 ### Integrated circuits and semiconductors
 
@@ -377,8 +379,6 @@ See [§2.1](#21-input).
 | R11, R12 | 560 Ω | 0805 | Output attenuator shunt |
 | R4, R8 | 10 kΩ | 0805 | LED series (power, status) |
 | R7 | 10 kΩ | 0805 | EN pull-up |
-| R13 | 10 kΩ | 0805 | BTN_BACK pull-up |
-| R14 | 10 kΩ | 0805 | XSMT pull-down |
 | C2 | 220 µF 16 V | SMD electrolytic 6.3 × 7.7 | VIN bulk |
 | C3 | 220 µF 16 V | SMD electrolytic 6.3 × 5.4 | 5 V bulk |
 | C11, C22, C25 | 220 µF 6.3 V | SMD electrolytic 6.3 × 5.4 | 5 V and 3V3ESP bulk |

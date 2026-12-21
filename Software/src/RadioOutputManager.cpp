@@ -47,9 +47,11 @@ void RadioOutputManager_::playStartupJingle() {
 void RadioOutputManager_::initializeAudioOutput() {
   debugManagerLink("RadioOutputManager: Initializing audio output");
 
-  // Release the PCM5102A's soft mute. R14 holds XSMT at ground, so the DAC comes
-  // up muted and outputs nothing until this is taken high. Done before the
-  // startup jingle, which is the first thing played.
+  // Release the PCM5102A's soft mute. GPIO12's internal pull-down holds XSMT at
+  // ground from reset, so the DAC comes up muted and outputs nothing until this
+  // is taken high. Never use gpio_reset_pin() on this pin: it turns the pull-up
+  // on, which would un-mute the DAC. Done before the startup jingle, which is the first
+  // thing played.
   pinMode(PIN_DAC_XSMT, OUTPUT);
   digitalWrite(PIN_DAC_XSMT, HIGH);
 

@@ -28,14 +28,14 @@ As wired on the board in [../Hardware](../Hardware).
 | I2S BCLK/BCK | 4 | BCK |
 | I2S LRC/LCK | 19 | LRCK |
 | I2S DOUT/DIN | 18 | DIN |
-| DAC soft mute (XSMT) | 32 | XSMT |
+| DAC soft mute (XSMT) | 12 | XSMT |
 | I2C SDA | 14 | SDA |
 | I2C SCL | 27 | SCL |
 | Encoder CLK | 25 | ENC_A |
 | Encoder DT | 33 | ENC_B |
 | Encoder SW | 26 | ENC_BTN |
 | Confirm Button | 13 | BTN_CONF |
-| Back Button | 35 | BTN_BACK |
+| Back Button | 32 | BTN_BACK |
 | Status LED | 2 | BUILTIN_LED |
 | RGB LED data | 21 | LED_DATA |
 

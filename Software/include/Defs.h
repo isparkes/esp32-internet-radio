@@ -48,9 +48,10 @@
 #define PIN_ENC_DT      33   // net ENC_B
 #define PIN_ENC_SW      26   // net ENC_BTN
 #define PIN_BTN_CONFIRM 13   // net BTN_CONF
-// GPIO 35 is input only and has no internal pull-up, so the board pulls it up
-// with R13. MenuSystem::begin() spots the pin number and skips INPUT_PULLUP.
-#define PIN_BTN_BACK    35   // net BTN_BACK
+// Like the confirm button and the encoder, the back button relies on the
+// ESP32's internal pull-up - MenuSystem::begin() sets INPUT_PULLUP for any pin
+// below 34. There is no external pull-up on the board.
+#define PIN_BTN_BACK    32   // net BTN_BACK
 
 // I2S pins to the PCM5102A (U3). Its SCK is tied to ground, so the DAC runs off
 // its internal PLL and no master clock is needed.
@@ -58,9 +59,13 @@
 #define I2S_LRC    19   // "LRCK" or "WS"   net LRCK
 #define I2S_DOUT   18   // "DIN"            net DIN
 
-// PCM5102A soft mute. R14 pulls it to ground, so the DAC powers up muted and
-// stays silent until this pin is driven HIGH.                            net XSMT
-#define PIN_DAC_XSMT 32
+// PCM5102A soft mute. GPIO12's internal pull-down (on from reset) holds XSMT
+// low, so the DAC powers up muted and stays silent until this pin is driven
+// HIGH. There is no external resistor: the PCM5102A has no internal pull of its
+// own, so this pin is what keeps XSMT defined.                          net XSMT
+// GPIO12 is also the flash-voltage strapping pin: it must read LOW at power-on
+// or the ESP32 selects 1.8 V flash and will not boot. Never pull it up.
+#define PIN_DAC_XSMT 12
 
 // Data line of the WS2812B RGB LED (D4).                              net LED_DATA
 #define PIN_RGB_LED 21

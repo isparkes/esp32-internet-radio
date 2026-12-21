@@ -68,7 +68,7 @@ board was designed around these modules rather than the other way round.
 
 | | Modules | Dedicated PCB |
 |---|---|---|
-| Parts | 3 modules, 5 resistors, and 5 solder jumpers on the DAC | 72 placements, 0.65 mm pitch TSSOP |
+| Parts | 3 modules, 4 resistors, and 5 solder jumpers on the DAC | 70 placements, 0.65 mm pitch TSSOP |
 | Audio quality | Good; everything shares one 3.3 V rail | Better; separate analog, digital and controller rails |
 | Flashing | USB-C, plug in and go | 3.3 V USB-serial adapter, manual BOOT/EN for the first flash |
 | Best for | Trying it out, or a one-off | A tidy build in a case |
@@ -148,14 +148,18 @@ solder sits on the `L` side, and on jumper 3 it sits on the `H` side.
 
 **Jumper 3 is the one to get right.** XSMT is the soft mute, and the DAC is
 muted unless it is held high. On the dedicated board that pin is driven by
-GPIO32, which the firmware raises after boot; in the module build GPIO32 has
-nowhere to go, so XSMT is strapped permanently high instead and GPIO32 is left
+GPIO12, which the firmware raises after boot; in the module build GPIO12 has
+nowhere to go, so XSMT is strapped permanently high instead and GPIO12 is left
 unconnected. A module that is wired correctly but silent almost always has
 jumper 3 missing or on `L`.
 
 > If you want the firmware's soft mute to work on a module build, leave jumper
-> 3 open and run a wire from hole 3 to GPIO32 instead. It is not necessary —
+> 3 open and run a wire from hole 3 to GPIO12 instead. It is not necessary —
 > all it buys you is a slightly quieter power-up.
+>
+> **Never wire hole 3 to GPIO12 with jumper 3 on `H`.** GPIO12 sets the flash
+> voltage at power-on, and pulling it high makes the ESP32 select 1.8 V flash
+> and refuse to boot. Jumper 3 must be completely open for this wire.
 
 **OLED + rotary encoder + buttons panel.** This 9-pin module is the whole front
 panel in one part: a 128 × 64 I2C OLED, a rotary encoder with a push switch,
@@ -197,7 +201,7 @@ Everything below is a direct pin-to-pin connection.
 | GPIO26 | 4 | `PSH` — encoder push |
 | GPIO25 | 5 | `TRA` — encoder A |
 | GPIO33 | 6 | `TRB` — encoder B |
-| GPIO35 | 7 | `BAK` — Back. **Needs a pull-up**, see below |
+| GPIO32 | 7 | `BAK` — Back |
 | GND | 8 | `GND` |
 | 3V3 | 9 | `VCC` |
 
@@ -210,31 +214,13 @@ Everything below is a direct pin-to-pin connection.
 
 ### External components
 
-The modules do not cover quite everything. Five resistors turn them into the
-equivalent of the dedicated board: one pull-up, and a voltage divider on each
-audio channel.
+The modules do not cover quite everything. Four resistors turn them into the
+equivalent of the dedicated board: a voltage divider on each audio channel.
 
-#### Pull-up on the Back button — required
-
-```
-            3V3
-             |
-            [ ] 10k
-             |
-  GPIO35 ----+---- module pin 7 (BAK) ----[ Back button ]---- GND
-```
-
-**One 10 kΩ resistor from GPIO35 to 3V3.** GPIO35 is one of the ESP32's
-input-only pins (GPIO34–39) and, unlike the general-purpose pins, it has no
-internal pull-up to enable — so without this resistor the input floats and the
-Back button either does nothing or fires at random as you touch the wiring.
-This is `R13` on the dedicated board, and the firmware already knows about it:
-`MenuSystem::begin()` configures any pin numbered 34 or above as a plain
-`INPUT` rather than `INPUT_PULLUP`.
-
-**No other pull-ups are needed.** Confirm (GPIO13) and the encoder's switch and
-phases (GPIO26, 25, 33) are all ordinary pins, and the firmware enables their
-internal pull-ups; the I2C bus is pulled up on the OLED panel itself.
+**No pull-ups are needed.** Back (GPIO32), Confirm (GPIO13) and the encoder's
+switch and phases (GPIO26, 25, 33) are all ordinary pins, and the firmware
+enables their internal pull-ups; the I2C bus is pulled up on the OLED panel
+itself.
 
 #### Voltage dividers on the audio output — strongly recommended
 
@@ -351,14 +337,14 @@ Full detail, including the bill of materials, is in
 | I2S bit clock | 4 | `BCK` | PCM5102A pin 13 |
 | I2S word clock | 19 | `LRCK` | PCM5102A pin 15 |
 | I2S data | 18 | `DIN` | PCM5102A pin 14 |
-| DAC soft mute | 32 | `XSMT` | PCM5102A pin 17, 10k pull-down |
+| DAC soft mute | 12 | `XSMT` | PCM5102A pin 17, GPIO12 internal pull-down |
 | I2C data | 14 | `SDA` | SV1 pin 2 — OLED |
 | I2C clock | 27 | `SCL` | SV1 pin 3 — OLED |
 | Encoder A | 25 | `ENC_A` | SV1 pin 5 |
 | Encoder B | 33 | `ENC_B` | SV1 pin 6 |
 | Encoder button | 26 | `ENC_BTN` | SV1 pin 4 |
 | Confirm button | 13 | `BTN_CONF` | SV1 pin 1 |
-| Back button | 35 | `BTN_BACK` | SV1 pin 7, 10k pull-up (input-only pin) |
+| Back button | 32 | `BTN_BACK` | SV1 pin 7, internal pull-up |
 | Status LED | 2 | `BUILTIN_LED` | D5 on the board |
 | RGB LED data | 21 | `LED_DATA` | WS2812B D4 on the board |
 | Serial RX / TX | 3 / 1 | `RXD` / `TXD` | SV2 pins 3 and 4 |
